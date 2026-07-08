@@ -1,0 +1,2686 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fuel Bill Generator</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px;
+        display: flex;
+        gap: 80px;
+        min-height: 100vh;
+        align-items: flex-start;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .input-form {
+        flex: 0 0 600px;
+        padding: 24px;
+        background: #ffffff;
+        border-radius: 12px;
+        overflow-y: auto;
+        max-height: calc(100vh - 40px);
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        position: relative;
+        z-index: 1;
+      }
+
+      .input-form h2 {
+        color: #2c3e50;
+        margin-bottom: 20px;
+        font-size: 24px;
+        font-weight: 600;
+        position: relative;
+      }
+
+      .input-form h2::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: -8px;
+        width: 40px;
+        height: 3px;
+        background: #4a90e2;
+        border-radius: 2px;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        padding: 16px;
+      }
+
+      .form-group {
+        margin-bottom: 0px;
+        padding: 12px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        border: 1px solid #e9ecef;
+      }
+
+      .form-group.full-width {
+        grid-column: 1 / -1;
+        margin-bottom: 0px;
+        padding: 12px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        border: 1px solid #e9ecef;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: #34495e;
+        font-size: 14px;
+        transition: color 0.2s ease;
+      }
+
+      .label-with-icon {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .info-icon {
+        color: #7f8c8d;
+        font-size: 16px;
+        cursor: help;
+        transition: color 0.2s ease;
+      }
+
+      .info-icon:hover {
+        color: #3498db;
+      }
+
+      .required-field::after {
+        content: "*";
+        color: #e74c3c;
+        margin-left: 4px;
+      }
+
+      input,
+      select {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #e0e0e0;
+        border-radius: 6px;
+        background: #ffffff;
+        font-size: 14px;
+        color: #2c3e50;
+        transition: all 0.3s ease;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      }
+
+      input:hover,
+      select:hover {
+        border-color: #cbd5e0;
+      }
+
+      input:focus,
+      select:focus {
+        outline: none;
+        border-color: #4a90e2;
+        background: #fff;
+        box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+      }
+
+      input:disabled {
+        background: #f5f5f5;
+        border-color: #e0e0e0;
+        color: #a0aec0;
+        cursor: not-allowed;
+      }
+
+      input[type="date"],
+      input[type="time"] {
+        -webkit-appearance: none;
+        appearance: none;
+        padding-right: 40px;
+      }
+
+      .date-input,
+      .time-input {
+        position: relative;
+        padding: 10px 12px;
+        background: #ffffff;
+        border: 1px solid #e0e0e0;
+        border-radius: 6px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      }
+
+      .date-input input,
+      .time-input input {
+        border: none;
+        padding: 0;
+        box-shadow: none;
+        background: transparent;
+      }
+
+      .date-input::after,
+      .time-input::after {
+        right: 12px;
+        opacity: 0.5;
+      }
+
+      button[type="submit"] {
+        width: 100%;
+        padding: 14px 24px;
+        background: #4a90e2;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 16px;
+        box-shadow: 0 2px 4px rgba(74, 144, 226, 0.2);
+      }
+
+      button[type="submit"]:hover {
+        background: #357abd;
+        box-shadow: 0 4px 6px rgba(74, 144, 226, 0.3);
+        transform: translateY(-1px);
+      }
+
+      button[type="submit"]:active {
+        background: #2d6da3;
+        box-shadow: 0 1px 2px rgba(74, 144, 226, 0.2);
+        transform: translateY(0);
+      }
+
+      /* Custom scrollbar for the form */
+      .input-form::-webkit-scrollbar {
+        width: 8px;
+      }
+
+      .input-form::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 4px;
+      }
+
+      .input-form::-webkit-scrollbar-thumb {
+        background: #cbd5e0;
+        border-radius: 4px;
+      }
+
+      .input-form::-webkit-scrollbar-thumb:hover {
+        background: #a0aec0;
+      }
+
+      .bill-preview {
+        flex: 1;
+        padding: 20px 40px;
+        background: #ffffff;
+        position: sticky;
+        top: 20px;
+        height: fit-content;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        z-index: 10;
+        margin-right: 40px;
+      }
+
+      .preview-container {
+        margin: 20px auto;
+        padding: 0;
+        background: white !important;
+        border: none;
+        border-radius: 0;
+        text-align: center;
+        overflow: visible;
+        width: fit-content;
+        height: fit-content;
+        position: relative;
+        transform-origin: top center;
+        z-index: 10;
+      }
+
+      #billOutput {
+        font-family: "Courier", monospace;
+        white-space: pre;
+        background: white !important;
+        padding: 4px 10px;
+        width: 180px;
+        min-height: 320px;
+        margin: 0 auto;
+        position: relative;
+        letter-spacing: -0.3px;
+        line-height: 1.28;
+        border: none;
+        box-shadow: none;
+        font-size: 10.2px;
+        color: #666666;
+        font-weight: 100;
+        -webkit-font-smoothing: none;
+        -moz-osx-font-smoothing: none;
+        font-feature-settings: "tnum";
+        font-variant-numeric: tabular-nums;
+        transform: scale(0.98, 1);
+        text-align: left;
+        overflow: hidden;
+        z-index: 10;
+      }
+
+      /* Paper effect styles */
+      .paper-effect-1 #billOutput::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-image: url("https://billgenerator.org/assets/img/logo/crumpled_paper9.webp");
+        background-size: cover;
+        background-position: center;
+        opacity: 0.3;
+        pointer-events: none;
+        z-index: 1;
+        mix-blend-mode: multiply;
+      }
+
+      .paper-effect-2 #billOutput::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-image: url("https://billgenerator.org/assets/img/logo/crumpled_paper14.webp");
+        background-size: cover;
+        background-position: center;
+        opacity: 0.3;
+        pointer-events: none;
+        z-index: 1;
+        mix-blend-mode: multiply;
+      }
+
+      .paper-effect-3 #billOutput::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-image: url("https://billgenerator.org/assets/img/logo/crumpled_paper5.webp");
+        background-size: cover;
+        background-position: center;
+        opacity: 0.3;
+        pointer-events: none;
+        z-index: 1;
+        mix-blend-mode: multiply;
+      }
+
+      .paper-effect-4 #billOutput::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-image: url("https://billgenerator.org/assets/img/logo/crumpled_paper8.webp");
+        background-size: cover;
+        background-position: center;
+        opacity: 0.3;
+        pointer-events: none;
+        z-index: 1;
+        mix-blend-mode: multiply;
+      }
+
+      .paper-effect-5 #billOutput::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-image: url("https://billgenerator.org/assets/img/logo/crumpled_paper9.webp");
+        background-size: 200% 200%;
+        background-position: center;
+        opacity: 0.4;
+        pointer-events: none;
+        z-index: 1;
+        mix-blend-mode: multiply;
+        transform: rotate(180deg);
+      }
+
+      /* Add folded paper effect */
+      .paper-effect-6 #billOutput {
+        position: relative;
+        overflow: visible;
+      }
+
+      .paper-effect-6 #billOutput::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background:
+          /* Horizontal fold line */
+          linear-gradient(
+            180deg,
+            transparent 30%,
+            rgba(0, 0, 0, 0.05) 30.5%,
+            rgba(0, 0, 0, 0.01) 31%,
+            rgba(255, 255, 255, 0.15) 31.5%,
+            transparent 32%
+          ),
+          /* Subtle paper texture */
+          repeating-linear-gradient(
+              45deg,
+              rgba(255, 255, 255, 0.8) 0px,
+              rgba(255, 255, 255, 0.8) 1px,
+              rgba(240, 240, 240, 0.8) 1px,
+              rgba(240, 240, 240, 0.8) 2px
+            );
+        opacity: 0.7;
+        pointer-events: none;
+        z-index: 1;
+      }
+
+      .paper-effect-6 #billOutput::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        /* Add subtle shadow along the fold */
+        background: linear-gradient(
+          180deg,
+          transparent 29%,
+          rgba(0, 0, 0, 0.03) 30%,
+          rgba(0, 0, 0, 0.02) 31%,
+          transparent 32%
+        );
+        pointer-events: none;
+        z-index: 2;
+      }
+
+      /* Add slight 3D effect to the folded paper */
+      .paper-effect-6 .preview-container {
+        transform-style: preserve-3d;
+        perspective: 1000px;
+      }
+
+      .paper-effect-6 #billOutput {
+        transform: rotateX(2deg);
+        box-shadow:
+          0 1px 3px rgba(0, 0, 0, 0.1),
+          0 5px 10px rgba(0, 0, 0, 0.05);
+      }
+
+      /* Clean paper texture effect */
+      #billOutput::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background:
+          /* Subtle grid */
+          linear-gradient(
+            90deg,
+            rgba(200, 205, 210, 0.03) 1px,
+            transparent 1px
+          ),
+          linear-gradient(0deg, rgba(200, 205, 210, 0.03) 1px, transparent 1px),
+          /* Very subtle noise texture */
+          repeating-linear-gradient(
+              45deg,
+              rgba(255, 255, 255, 0.8) 0px,
+              rgba(255, 255, 255, 0.8) 1px,
+              rgba(240, 240, 240, 0.8) 1px,
+              rgba(240, 240, 240, 0.8) 2px
+            );
+        background-size:
+          8px 8px,
+          8px 8px,
+          4px 4px;
+        opacity: 0.5;
+        pointer-events: none;
+        z-index: 1;
+      }
+
+      /* Subtle edge shadow */
+      #billOutput::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(
+          to bottom,
+          rgba(0, 0, 0, 0.02) 0%,
+          transparent 5%,
+          transparent 95%,
+          rgba(0, 0, 0, 0.02) 100%
+        );
+        pointer-events: none;
+        z-index: 2;
+      }
+
+      /* Ensure content stays above texture */
+      .company-logo,
+      .bill-content {
+        position: relative;
+        z-index: 3;
+      }
+
+      /* Add subtle wrinkle effect */
+      .preview-container::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(
+          135deg,
+          transparent 0%,
+          rgba(255, 255, 255, 0.4) 45%,
+          rgba(255, 255, 255, 0.4) 55%,
+          transparent 100%
+        );
+        opacity: 0.1;
+        pointer-events: none;
+      }
+
+      .company-logo {
+        display: block;
+        width: 170px;
+        height: 170px;
+        margin: 10px auto -55px;
+        padding: 0;
+        object-fit: contain;
+        opacity: 1;
+        background: white !important;
+        mix-blend-mode: multiply;
+        position: relative;
+        image-rendering: -webkit-optimize-contrast;
+        -webkit-transform: translateZ(0);
+        transform: translateZ(0);
+        isolation: isolate;
+        filter: grayscale(100%) contrast(1.2) brightness(1.1);
+      }
+
+      /* Add specific styles for HP logo */
+      .company-logo[src*="hp.png"],
+      .company-logo[src*="iocl.png"],
+      .company-logo[src*="bpcl.png"] {
+        image-rendering: -webkit-optimize-contrast;
+        image-rendering: crisp-edges;
+        mix-blend-mode: multiply;
+        background: white !important;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        filter: grayscale(100%) contrast(1.2) brightness(1.1);
+      }
+
+      .bill-content {
+        margin-top: 0;
+        padding-top: 0;
+        font-family: "Courier", monospace;
+        font-size: 10.2px;
+        color: #666666;
+        line-height: 1.28;
+        font-weight: 100;
+        letter-spacing: -0.3px;
+        -webkit-font-smoothing: none;
+        -moz-osx-font-smoothing: none;
+        font-feature-settings: "tnum";
+        font-variant-numeric: tabular-nums;
+        transform: scale(0.98, 1);
+        text-align: left;
+      }
+
+      .large-text {
+        font-size: 14px;
+        font-weight: bold;
+        letter-spacing: 0.5px;
+      }
+
+      .address-block {
+        margin-bottom: 18px;
+        line-height: 1.35;
+        letter-spacing: -0.25px;
+      }
+
+      .bill-details {
+        line-height: 1.28;
+      }
+
+      .bill-details .label {
+        color: #666666;
+      }
+
+      .bill-details .value {
+        color: #666666;
+        font-feature-settings: "tnum";
+        font-variant-numeric: tabular-nums;
+      }
+
+      .preview-controls {
+        position: relative;
+        background: white;
+        padding: 20px;
+        width: 100%;
+        text-align: center;
+        margin-bottom: 10px;
+        z-index: 11;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      }
+
+      .control-buttons {
+        display: flex;
+        gap: 20px;
+        justify-content: center;
+        margin-top: 15px;
+      }
+
+      .export-btn {
+        padding: 10px 20px;
+        background: #4a90e2;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 4px rgba(74, 144, 226, 0.2);
+      }
+
+      .export-btn:hover {
+        background: #357abd;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 6px rgba(74, 144, 226, 0.3);
+      }
+
+      .export-btn i {
+        font-size: 16px;
+      }
+
+      .zoom-controls {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+        position: relative;
+        z-index: 11;
+      }
+
+      .zoom-controls button {
+        width: 36px;
+        height: 36px;
+        border: 1px solid #e0e0e0;
+        background: white;
+        border-radius: 8px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+        color: #666;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      }
+
+      .zoom-controls button:hover {
+        background: #f8f9fa;
+        border-color: #4a90e2;
+        color: #4a90e2;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 4px rgba(74, 144, 226, 0.15);
+      }
+
+      .zoom-controls button:active {
+        transform: translateY(0);
+        background: #f1f3f5;
+      }
+
+      .zoom-controls button i {
+        font-size: 14px;
+      }
+
+      .zoom-controls button[onclick="resetZoom"] {
+        width: auto;
+        padding: 0 12px;
+        font-size: 13px;
+        font-weight: 500;
+      }
+
+      #zoomLevel {
+        min-width: 60px;
+        padding: 8px 12px;
+        background: #f8f9fa;
+        border-radius: 6px;
+        font-size: 13px;
+        color: #666;
+        text-align: center;
+        border: 1px solid #e0e0e0;
+        font-weight: 500;
+      }
+
+      .effect-select {
+        padding: 8px 12px;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 13px;
+        color: #666;
+        background: white;
+        cursor: pointer;
+        margin-right: 10px;
+        transition: all 0.2s ease;
+      }
+
+      .effect-select:hover {
+        border-color: #4a90e2;
+      }
+
+      .effect-select:focus {
+        outline: none;
+        border-color: #4a90e2;
+        box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+      }
+
+      .preview-header {
+        width: 100%;
+        text-align: center;
+        margin-bottom: 10px;
+        padding: 10px;
+        background: white;
+        position: relative;
+        z-index: 11;
+      }
+
+      .preview-header h2 {
+        margin: 0;
+        color: #2c3e50;
+        font-size: 20px;
+      }
+
+      @media print {
+        body * {
+          visibility: hidden;
+        }
+        #billOutput,
+        #billOutput * {
+          visibility: visible;
+        }
+        #billOutput {
+          position: absolute;
+          left: 0;
+          top: 0;
+        }
+      }
+
+      /* Add new radio button styles */
+      .radio-group {
+        display: flex;
+        gap: 16px;
+        padding: 10px 0;
+      }
+
+      .radio-item {
+        flex: 1;
+        position: relative;
+      }
+
+      .radio-item input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+
+      .radio-item label {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px;
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin: 0;
+        text-align: center;
+      }
+
+      .radio-item input[type="radio"]:checked + label {
+        background: #4a90e2;
+        color: white;
+        border-color: #4a90e2;
+      }
+
+      .radio-item:hover label {
+        border-color: #4a90e2;
+      }
+
+      /* Combined crumpled and double-folded effect */
+      .paper-effect-7 #billOutput {
+        position: relative;
+        overflow: visible;
+      }
+
+      .paper-effect-7 #billOutput::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background:
+          /* First fold line at 30% */
+          linear-gradient(
+            180deg,
+            transparent 29%,
+            rgba(0, 0, 0, 0.05) 29.5%,
+            rgba(0, 0, 0, 0.01) 30%,
+            rgba(255, 255, 255, 0.15) 30.5%,
+            transparent 31%
+          ),
+          /* Second fold line at 60% */
+          linear-gradient(
+              180deg,
+              transparent 59%,
+              rgba(0, 0, 0, 0.05) 59.5%,
+              rgba(0, 0, 0, 0.01) 60%,
+              rgba(255, 255, 255, 0.15) 60.5%,
+              transparent 61%
+            ),
+          /* Crumpled effect from paper-effect-5 */
+          url("https://billgenerator.org/assets/img/logo/crumpled_paper9.webp");
+        background-size:
+          100% 100%,
+          100% 100%,
+          200% 200%;
+        background-position: center;
+        opacity: 0.4;
+        pointer-events: none;
+        z-index: 1;
+        mix-blend-mode: multiply;
+        transform: rotate(180deg);
+      }
+
+      .paper-effect-7 #billOutput::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        /* Add subtle shadows along both folds */
+        background:
+          linear-gradient(
+            180deg,
+            transparent 28%,
+            rgba(0, 0, 0, 0.03) 29%,
+            rgba(0, 0, 0, 0.02) 30%,
+            transparent 31%
+          ),
+          linear-gradient(
+            180deg,
+            transparent 58%,
+            rgba(0, 0, 0, 0.03) 59%,
+            rgba(0, 0, 0, 0.02) 60%,
+            transparent 61%
+          );
+        pointer-events: none;
+        z-index: 2;
+      }
+
+      /* Add slight 3D effect to the folded paper */
+      .paper-effect-7 .preview-container {
+        transform-style: preserve-3d;
+        perspective: 1000px;
+      }
+
+      .paper-effect-7 #billOutput {
+        transform: rotateX(2deg);
+        box-shadow:
+          0 1px 3px rgba(0, 0, 0, 0.1),
+          0 5px 10px rgba(0, 0, 0, 0.05);
+      }
+
+      /* Combined crumpled and triple-folded effect */
+      .paper-effect-8 #billOutput {
+        position: relative;
+        overflow: visible;
+      }
+
+      .paper-effect-8 #billOutput::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background:
+          /* First fold line - softer */
+          linear-gradient(
+            179deg,
+            transparent 24.5%,
+            rgba(0, 0, 0, 0.02) 24.7%,
+            rgba(0, 0, 0, 0.04) 24.9%,
+            rgba(0, 0, 0, 0.02) 25.1%,
+            rgba(255, 255, 255, 0.08) 25.2%,
+            transparent 25.4%
+          ),
+          /* Second fold line - lighter */
+          linear-gradient(
+              181deg,
+              transparent 49.5%,
+              rgba(0, 0, 0, 0.025) 49.7%,
+              rgba(0, 0, 0, 0.045) 49.9%,
+              rgba(0, 0, 0, 0.025) 50.1%,
+              rgba(255, 255, 255, 0.09) 50.2%,
+              transparent 50.4%
+            ),
+          /* Third fold line - gentle */
+          linear-gradient(
+              180.5deg,
+              transparent 74.5%,
+              rgba(0, 0, 0, 0.02) 74.7%,
+              rgba(0, 0, 0, 0.04) 74.9%,
+              rgba(0, 0, 0, 0.02) 75.1%,
+              rgba(255, 255, 255, 0.08) 75.2%,
+              transparent 75.4%
+            ),
+          /* Crumpled effect with lighter opacity */
+          url("https://billgenerator.org/assets/img/logo/crumpled_paper9.webp");
+        background-size:
+          100% 100%,
+          100% 100%,
+          100% 100%,
+          200% 200%;
+        background-position: center;
+        opacity: 0.35; /* Reduced opacity for lighter effect */
+        pointer-events: none;
+        z-index: 1;
+        mix-blend-mode: multiply;
+        transform: rotate(180deg);
+      }
+
+      .paper-effect-8 #billOutput::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        /* Very soft shadows */
+        background:
+          linear-gradient(
+            179.5deg,
+            transparent 24.3%,
+            rgba(0, 0, 0, 0.01) 24.6%,
+            rgba(0, 0, 0, 0.02) 24.9%,
+            rgba(0, 0, 0, 0.01) 25.2%,
+            transparent 25.5%
+          ),
+          linear-gradient(
+            180.8deg,
+            transparent 49.3%,
+            rgba(0, 0, 0, 0.01) 49.6%,
+            rgba(0, 0, 0, 0.02) 49.9%,
+            rgba(0, 0, 0, 0.01) 50.2%,
+            transparent 50.5%
+          ),
+          linear-gradient(
+            179.2deg,
+            transparent 74.3%,
+            rgba(0, 0, 0, 0.01) 74.6%,
+            rgba(0, 0, 0, 0.02) 74.9%,
+            rgba(0, 0, 0, 0.01) 75.2%,
+            transparent 75.5%
+          );
+        pointer-events: none;
+        z-index: 2;
+      }
+
+      /* Lighter 3D effect */
+      .paper-effect-8 .preview-container {
+        transform-style: preserve-3d;
+        perspective: 1200px;
+      }
+
+      .paper-effect-8 #billOutput {
+        transform: rotateX(1.5deg) rotateY(0.2deg);
+        box-shadow:
+          0 1px 2px rgba(0, 0, 0, 0.04),
+          0 3px 6px rgba(0, 0, 0, 0.02);
+      }
+
+      .input-with-button {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .random-btn {
+        background: #f0f0f0;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        padding: 4px 8px;
+        cursor: pointer;
+        transition: background-color 0.2s;
+      }
+
+      .random-btn:hover {
+        background: #e0e0e0;
+      }
+
+      textarea#combinedAddress {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        resize: vertical;
+        font-family: inherit;
+        background-color: #f9f9f9;
+      }
+
+      /* Template specific styles */
+      .template1 #billOutput {
+        font-family: "Courier", monospace;
+        white-space: pre;
+        padding: 4px 10px;
+        width: 180px;
+        min-height: 320px;
+        letter-spacing: -0.3px;
+        line-height: 1.28;
+        font-size: 10.2px;
+        color: #666666;
+      }
+
+      .template2 #billOutput {
+        font-family: "Courier New", monospace;
+        white-space: pre;
+        padding: 4px 15px;
+        width: 350px;
+        min-height: 420px;
+        letter-spacing: 0.2px;
+        line-height: 1.2;
+        font-size: 7px;
+        color: #000;
+        text-align: left;
+        font-weight: 500;
+        /* -webkit-font-smoothing: antialiased; */
+      }
+
+      .template2 .bill-content {
+        margin-top: 0;
+        text-align: left;
+        font-family: "Courier New", monospace;
+        font-size: 7px;
+        line-height: 1.2;
+        letter-spacing: 0.2px;
+        color: #000;
+        font-weight: 500;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .net-amount-highlight {
+        font-size: 12px !important;
+        font-weight: 500;
+        color: #222;
+        letter-spacing: 0.2px;
+        display: inline-block;
+        width: 100%;
+      }
+
+      .pin-signature-highlight {
+        font-size: 9px !important;
+        font-weight: 400;
+        color: #222;
+        display: inline-block;
+        width: 100%;
+      }
+
+      .agreement-highlight {
+        font-size: 6.5px !important;
+        padding-right: 12px;
+        display: inline-block;
+        width: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="input-form">
+      <h2>Bill Information</h2>
+      <form id="billForm">
+        <div class="form-grid">
+          <!-- Company Selection -->
+          <div class="form-group full-width">
+            <label>Select Company</label>
+            <div class="radio-group">
+              <div class="radio-item">
+                <input type="radio" id="hp" name="company" value="hp" checked />
+                <label for="hp">Hindustan Petroleum (HP)</label>
+              </div>
+              <div class="radio-item">
+                <input type="radio" id="iocl" name="company" value="iocl" />
+                <label for="iocl">Indian Oil (IOCL)</label>
+              </div>
+              <div class="radio-item">
+                <input type="radio" id="bpcl" name="company" value="bpcl" />
+                <label for="bpcl">Bharat Petroleum (BPCL)</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Template Selection -->
+          <div class="form-group full-width">
+            <label>Select Template</label>
+            <select
+              id="templateSelector"
+              class="form-control"
+              onchange="updateTemplate()"
+            >
+              <option value="template1">Template 1 (Standard)</option>
+              <option value="template2">Template 2 (Compact)</option>
+            </select>
+          </div>
+
+          <!-- Card Details for Template 2 -->
+          <div
+            id="template2Fields"
+            class="form-group full-width"
+            style="display: none"
+          >
+            <div
+              style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px"
+            >
+              <div>
+                <label for="attendantName">Attendant Name</label>
+                <div style="display: flex; gap: 8px; align-items: center">
+                  <input
+                    type="text"
+                    id="attendantName"
+                    name="attendantName"
+                    class="form-control"
+                    value=""
+                    oninput="updateBillPreview()"
+                  />
+                  <button
+                    type="button"
+                    onclick="fillRandomAttendantName()"
+                    class="random-btn"
+                    title="Fill Random Attendant Name"
+                    style="padding: 4px 8px"
+                  >
+                    <i class="fas fa-random"></i>
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label for="mid">MID (Merchant ID)</label>
+                <div style="display: flex; gap: 8px; align-items: center">
+                  <input
+                    type="text"
+                    id="mid"
+                    name="mid"
+                    class="form-control"
+                    value="470000099204672"
+                    oninput="updateBillPreview()"
+                  />
+                  <button
+                    type="button"
+                    onclick="fillRandomMID()"
+                    class="random-btn"
+                    title="Fill Random MID"
+                    style="padding: 4px 8px"
+                  >
+                    <i class="fas fa-random"></i>
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label for="cardNumber">Card Number</label>
+                <input
+                  type="text"
+                  id="cardNumber"
+                  name="cardNumber"
+                  class="form-control"
+                  value="6529 22** **** 6839 CHIP"
+                  oninput="updateBillPreview()"
+                />
+              </div>
+              <div>
+                <label for="cardType">Card Type</label>
+                <input
+                  type="text"
+                  id="cardType"
+                  name="cardType"
+                  class="form-control"
+                  value="RUPAY"
+                  oninput="updateBillPreview()"
+                />
+              </div>
+              <div>
+                <label for="approvalCode">Approval Code</label>
+                <div style="display: flex; gap: 8px; align-items: center">
+                  <input
+                    type="text"
+                    id="approvalCode"
+                    name="approvalCode"
+                    class="form-control"
+                    value="138462"
+                    oninput="updateBillPreview()"
+                  />
+                  <button
+                    type="button"
+                    onclick="fillRandomApprovalCode()"
+                    class="random-btn"
+                    title="Fill Random Approval Code"
+                    style="padding: 4px 8px"
+                  >
+                    <i class="fas fa-random"></i>
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label for="rrnNumber">RRN Number</label>
+                <div style="display: flex; gap: 8px; align-items: center">
+                  <input
+                    type="text"
+                    id="rrnNumber"
+                    name="rrnNumber"
+                    class="form-control"
+                    value="507418013450"
+                    oninput="updateBillPreview()"
+                  />
+                  <button
+                    type="button"
+                    onclick="fillRandomRRN()"
+                    class="random-btn"
+                    title="Fill Random RRN"
+                    style="padding: 4px 8px"
+                  >
+                    <i class="fas fa-random"></i>
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label for="tcNumber">TC Number</label>
+                <div style="display: flex; gap: 8px; align-items: center">
+                  <input
+                    type="text"
+                    id="tcNumber"
+                    name="tcNumber"
+                    class="form-control"
+                    value="31FC4ECE5B768C1D"
+                    oninput="updateBillPreview()"
+                  />
+                  <button
+                    type="button"
+                    onclick="fillRandomTCNumber()"
+                    class="random-btn"
+                    title="Fill Random TC Number"
+                    style="padding: 4px 8px"
+                  >
+                    <i class="fas fa-random"></i>
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label for="tsi">TSI</label>
+                <input
+                  type="text"
+                  id="tsi"
+                  name="tsi"
+                  class="form-control"
+                  value="F800"
+                  oninput="updateBillPreview()"
+                />
+              </div>
+              <div>
+                <label for="atc">ATC</label>
+                <input
+                  type="text"
+                  id="atc"
+                  name="atc"
+                  class="form-control"
+                  value="******"
+                  oninput="updateBillPreview()"
+                />
+              </div>
+              <div>
+                <label for="tvr">TVR</label>
+                <div style="display: flex; gap: 8px; align-items: center">
+                  <input
+                    type="text"
+                    id="tvr"
+                    name="tvr"
+                    class="form-control"
+                    value="0000048000"
+                    oninput="updateBillPreview()"
+                  />
+                  <button
+                    type="button"
+                    onclick="fillRandomTVR()"
+                    class="random-btn"
+                    title="Fill Random TVR"
+                    style="padding: 4px 8px"
+                  >
+                    <i class="fas fa-random"></i>
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label for="aid">AID</label>
+                <div style="display: flex; gap: 8px; align-items: center">
+                  <input
+                    type="text"
+                    id="aid"
+                    name="aid"
+                    class="form-control"
+                    value="A0000005241010"
+                    oninput="updateBillPreview()"
+                  />
+                  <button
+                    type="button"
+                    onclick="fillRandomAID()"
+                    class="random-btn"
+                    title="Fill Random AID"
+                    style="padding: 4px 8px"
+                  >
+                    <i class="fas fa-random"></i>
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label for="batchNo">Batch No</label>
+                <div style="display: flex; gap: 8px; align-items: center">
+                  <input
+                    type="text"
+                    id="batchNo"
+                    name="batchNo"
+                    class="form-control"
+                    value="000078"
+                    oninput="updateBillPreview()"
+                  />
+                  <button
+                    type="button"
+                    onclick="fillRandomBatchNo()"
+                    class="random-btn"
+                    title="Fill Random Batch No"
+                    style="padding: 4px 8px"
+                  >
+                    <i class="fas fa-random"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="version">Version</label>
+                <div style="display: flex; gap: 8px; align-items: center">
+                  <input
+                    type="text"
+                    id="version"
+                    name="version"
+                    class="form-control"
+                    value="1.07.14.20241216"
+                    oninput="updateBillPreview()"
+                  />
+                  <button
+                    type="button"
+                    onclick="fillRandomVersion()"
+                    class="random-btn"
+                    title="Fill Random Version"
+                    style="padding: 4px 8px"
+                  >
+                    <i class="fas fa-random"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Station Information 2x2 Grid -->
+          <div class="form-group">
+            <label for="stationName">Station Name:</label>
+            <div class="input-with-button">
+              <input type="text" id="stationName" name="stationName" required />
+              <button
+                type="button"
+                onclick="fillRandomAddress()"
+                class="random-btn"
+                title="Fill Random Address"
+              >
+                <i class="fas fa-random"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="combinedAddress">Address:</label>
+            <textarea
+              id="combinedAddress"
+              name="combinedAddress"
+              rows="4"
+              readonly
+            ></textarea>
+            <input type="hidden" id="address1" name="address1" />
+            <input type="hidden" id="address2" name="address2" />
+            <input type="hidden" id="district" name="district" />
+          </div>
+
+          <!-- Transaction Details -->
+          <div class="form-group">
+            <label for="billNo">Bill Number</label>
+            <input
+              type="text"
+              id="billNo"
+              name="billNo"
+              value="Oct-1234-ORGNL"
+              placeholder="e.g., Oct-1234-ORGNL"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="transactionId">Transaction ID</label>
+            <input
+              type="text"
+              id="transactionId"
+              name="transactionId"
+              value=""
+            />
+          </div>
+
+          <!-- Date and Time -->
+          <div class="form-group">
+            <label for="billDate">Fuel Bill Date</label>
+            <div class="date-input">
+              <input type="date" id="billDate" name="billDate" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="billTime">Fuel Bill Time</label>
+            <div class="time-input">
+              <input
+                type="time"
+                id="billTime"
+                name="billTime"
+                step="1"
+                required
+              />
+            </div>
+          </div>
+
+          <!-- <div class="form-group">
+            <label for="attendantId">Attendant ID</label>
+            <input type="text" id="attendantId" name="attendantId" value="" />
+          </div> -->
+
+          <!-- Fuel Dispenser Information -->
+          <div class="form-group">
+            <div class="label-with-icon">
+              <label for="nozzleNumber" class="required-field"
+                >Nozzle Number</label
+              >
+              <i
+                class="fas fa-info-circle info-icon"
+                title="Fuel dispenser nozzle number"
+              ></i>
+            </div>
+            <input
+              type="number"
+              id="nozzleNumber"
+              name="nozzleNumber"
+              value="1"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <div class="label-with-icon">
+              <label for="fipNo" class="required-field">FIP No</label>
+              <i
+                class="fas fa-info-circle info-icon"
+                title="Fuel Injection Pump number"
+              ></i>
+            </div>
+            <input type="number" id="fipNo" name="fipNo" value="11" required />
+          </div>
+
+          <!-- Fuel and Payment Details -->
+          <div class="form-group">
+            <label for="rate">Fuel Rate</label>
+            <input
+              type="number"
+              step="0.01"
+              id="rate"
+              name="rate"
+              value="109.87"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="volume">Volume (L)</label>
+            <input
+              type="number"
+              step="0.01"
+              id="volume"
+              name="volume"
+              value="38.56"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <div class="label-with-icon">
+              <label for="density">Density</label>
+              <i
+                class="fas fa-info-circle info-icon"
+                title="Density in Kg/m3"
+              ></i>
+            </div>
+            <input
+              type="number"
+              id="density"
+              name="density"
+              value="746"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="totalAmount">Total Amount</label>
+            <input
+              type="number"
+              step="0.01"
+              id="totalAmount"
+              name="totalAmount"
+              value="4236.58"
+              disabled
+            />
+          </div>
+
+          <!-- Customer Information -->
+          <div class="form-group">
+            <label for="vehicleNo">Vehicle No</label>
+            <input type="text" id="vehicleNo" name="vehicleNo" />
+          </div>
+
+          <div class="form-group">
+            <label for="mobileNo">Mobile No.</label>
+            <input type="tel" id="mobileNo" name="mobileNo" value="" />
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="bill-preview">
+      <div class="preview-header">
+        <h2>Bill Preview</h2>
+      </div>
+      <div class="preview-controls">
+        <div class="zoom-controls">
+          <select
+            class="effect-select"
+            onchange="updatePaperEffect(this.value)"
+            title="Paper Effect"
+          >
+            <option value="1">Crumpled Paper 1</option>
+            <option value="2">Crumpled Paper 2</option>
+            <option value="3">Crumpled Paper 3</option>
+            <option value="4">Crumpled Paper 4</option>
+            <option value="5">Crumpled Paper 5</option>
+            <option value="6">Folded Paper</option>
+            <option value="7">Crumpled + Double Fold</option>
+            <option value="8">Crumpled + Triple Fold</option>
+          </select>
+          <button onclick="zoomOut()">
+            <i class="fas fa-search-minus"></i>
+          </button>
+          <button onclick="resetZoom()">Reset</button>
+          <button onclick="zoomIn()">
+            <i class="fas fa-search-plus"></i>
+          </button>
+          <span id="zoomLevel">125%</span>
+        </div>
+      </div>
+      <div class="preview-container paper-effect-1">
+        <div id="billOutput">
+          <img
+            id="companyLogo"
+            class="company-logo"
+            src="../assets/img/hp.png"
+            alt="Company Logo"
+          />
+          <div class="bill-content"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Verified petrol pump locations data
+      const verifiedPetrolPumps = [
+        // HP Stations
+        {
+          name: "Sree Sai Service Station",
+          address1: "Kalidindi",
+          address2: "Near Main Road",
+          district: "KRISHNA - 520004",
+          company: "hp",
+        },
+        {
+          name: "Sri Lakshmi Fuels",
+          address1: "Ground Floor, Hanuman Junction",
+          address2: "Kanulanu Road, Bapulapadu",
+          district: "KRISHNA - 521110",
+          company: "hp",
+        },
+        {
+          name: "Krishna Service Station",
+          address1: "Main Road",
+          address2: "Nuzvid",
+          district: "KRISHNA - 521201",
+          company: "hp",
+        },
+        {
+          name: "Surya Fuel Station",
+          address1: "Market Center",
+          address2: "Avanigadda",
+          district: "KRISHNA - 521121",
+          company: "hp",
+        },
+        {
+          name: "Coastal Fuel Point",
+          address1: "Port Road",
+          address2: "Machilipatnam",
+          district: "KRISHNA - 521001",
+          company: "hp",
+        },
+        {
+          name: "Sri Venkateswara Fuels",
+          address1: "Main Road",
+          address2: "Vuyyuru",
+          district: "KRISHNA - 521165",
+          company: "hp",
+        },
+        {
+          name: "RK Service Station",
+          address1: "Bus Stand Road",
+          address2: "Gudivada",
+          district: "KRISHNA - 521301",
+          company: "hp",
+        },
+        {
+          name: "Srinivasa Service Stn",
+          address1: "Main Center",
+          address2: "Pamarru",
+          district: "KRISHNA - 521157",
+          company: "hp",
+        },
+        {
+          name: "Highway Fuel Point",
+          address1: "NH-9",
+          address2: "Kankipadu",
+          district: "KRISHNA - 521151",
+          company: "hp",
+        },
+        {
+          name: "Airport Service Station",
+          address1: "Airport Road",
+          address2: "Gannavaram",
+          district: "KRISHNA - 521101",
+          company: "hp",
+        },
+        // Adding more HP stations
+        {
+          name: "Sri Sai HP Service Station",
+          address1: "Bandar Road",
+          address2: "Near APSRTC Bus Stand",
+          district: "KRISHNA - 520001",
+          company: "hp",
+        },
+        {
+          name: "Mahalakshmi HP",
+          address1: "Eluru Road",
+          address2: "Near Railway Station",
+          district: "KRISHNA - 520002",
+          company: "hp",
+        },
+        {
+          name: "City HP Service",
+          address1: "MG Road",
+          address2: "Governorpet",
+          district: "KRISHNA - 520003",
+          company: "hp",
+        },
+        {
+          name: "Highway HP Point",
+          address1: "NH-65",
+          address2: "Near Toll Plaza",
+          district: "KRISHNA - 521245",
+          company: "hp",
+        },
+        {
+          name: "Krishna HP Services",
+          address1: "Canal Road",
+          address2: "Gollapudi",
+          district: "KRISHNA - 521225",
+          company: "hp",
+        },
+        {
+          name: "Vijaya HP Station",
+          address1: "Ring Road",
+          address2: "Near Benz Circle",
+          district: "KRISHNA - 520008",
+          company: "hp",
+        },
+        {
+          name: "Sri Durga HP",
+          address1: "Outer Ring Road",
+          address2: "Poranki",
+          district: "KRISHNA - 521137",
+          company: "hp",
+        },
+        {
+          name: "Sai Baba HP Service",
+          address1: "Industrial Estate",
+          address2: "Auto Nagar",
+          district: "KRISHNA - 520007",
+          company: "hp",
+        },
+        {
+          name: "Metro HP Station",
+          address1: "BRTS Road",
+          address2: "Nidamanuru",
+          district: "KRISHNA - 521104",
+          company: "hp",
+        },
+        {
+          name: "Sri Krishna HP Point",
+          address1: "Vijayawada Road",
+          address2: "Near Ramvarappadu Ring",
+          district: "KRISHNA - 520008",
+          company: "hp",
+        },
+
+        // IOCL Stations
+        {
+          name: "Sri Venkateswara IOCL",
+          address1: "NH-16, Ramavarappadu",
+          address2: "Near Ring Road Junction",
+          district: "KRISHNA - 520007",
+          company: "iocl",
+        },
+        {
+          name: "Lakshmi Narasimha IOCL",
+          address1: "Bypass Road, Autonagar",
+          address2: "Near Industrial Estate",
+          district: "KRISHNA - 520007",
+          company: "iocl",
+        },
+        {
+          name: "Srinivasa IOCL Point",
+          address1: "Main Road, Nandigama",
+          address2: "Near RTC Complex",
+          district: "KRISHNA - 521185",
+          company: "iocl",
+        },
+        {
+          name: "Sri Sai IOCL Station",
+          address1: "Market Center Road",
+          address2: "Near Clock Tower",
+          district: "KRISHNA - 521001",
+          company: "iocl",
+        },
+        {
+          name: "Padmavathi IOCL",
+          address1: "Bus Stand Road",
+          address2: "Near Municipal Office",
+          district: "KRISHNA - 521165",
+          company: "iocl",
+        },
+        {
+          name: "Sri Durga IOCL Point",
+          address1: "Highway Point, Hanuman Junction",
+          address2: "Near Police Station",
+          district: "KRISHNA - 521105",
+          company: "iocl",
+        },
+        {
+          name: "Vijaya IOCL Services",
+          address1: "Main Center, Pamarru",
+          address2: "Near Govt. Hospital",
+          district: "KRISHNA - 521157",
+          company: "iocl",
+        },
+        {
+          name: "Sai Krishna IOCL",
+          address1: "NH-9, Kankipadu",
+          address2: "Near Mandal Office",
+          district: "KRISHNA - 521151",
+          company: "iocl",
+        },
+        {
+          name: "Sri Rama IOCL Point",
+          address1: "Airport Road, Gannavaram",
+          address2: "Near Airport Junction",
+          district: "KRISHNA - 521101",
+          company: "iocl",
+        },
+        {
+          name: "Sri Balaji IOCL",
+          address1: "Port Road, Avanigadda",
+          address2: "Near Fish Market",
+          district: "KRISHNA - 521121",
+          company: "iocl",
+        },
+        // Adding more IOCL stations
+        {
+          name: "City IOCL Service",
+          address1: "MG Road, Vijayawada",
+          address2: "Near Stella College",
+          district: "KRISHNA - 520010",
+          company: "iocl",
+        },
+        {
+          name: "Metro IOCL Point",
+          address1: "BRTS Road, Vijayawada",
+          address2: "Near PVP Mall",
+          district: "KRISHNA - 520012",
+          company: "iocl",
+        },
+        {
+          name: "Highway IOCL Station",
+          address1: "Machilipatnam Highway",
+          address2: "Near Toll Plaza",
+          district: "KRISHNA - 521104",
+          company: "iocl",
+        },
+        {
+          name: "Krishna IOCL Services",
+          address1: "Bandar Road",
+          address2: "Near Benz Circle",
+          district: "KRISHNA - 520010",
+          company: "iocl",
+        },
+        {
+          name: "Mahalakshmi IOCL",
+          address1: "Canal Road, Gollapudi",
+          address2: "Near Railway Bridge",
+          district: "KRISHNA - 520012",
+          company: "iocl",
+        },
+        {
+          name: "Sri Sai IOCL Point",
+          address1: "Inner Ring Road",
+          address2: "Near Chittinagar",
+          district: "KRISHNA - 520011",
+          company: "iocl",
+        },
+        {
+          name: "Vijayawada IOCL Center",
+          address1: "Eluru Road",
+          address2: "Near Raghavaiah Park",
+          district: "KRISHNA - 520002",
+          company: "iocl",
+        },
+        {
+          name: "Gandhi Nagar IOCL",
+          address1: "Besant Road",
+          address2: "Near Vastralatha",
+          district: "KRISHNA - 520003",
+          company: "iocl",
+        },
+        {
+          name: "Governorpet IOCL",
+          address1: "Governor Pet",
+          address2: "Near Jammi Chettu Center",
+          district: "KRISHNA - 520002",
+          company: "iocl",
+        },
+        {
+          name: "Bhavanipuram IOCL",
+          address1: "Canal Bank Road",
+          address2: "Near Kaleswara Rao Market",
+          district: "KRISHNA - 520012",
+          company: "iocl",
+        },
+
+        // BPCL Stations
+        {
+          name: "Airport Service Stn",
+          address1: "NH-16, Gannavaram",
+          address2: "Near Airport",
+          district: "KRISHNA - 521101",
+          company: "bpcl",
+        },
+        {
+          name: "Sri Krishna Service",
+          address1: "Main Road, Hanuman Junction",
+          address2: "Near Bus Stand",
+          district: "KRISHNA - 521105",
+          company: "bpcl",
+        },
+        {
+          name: "Challapalli Service",
+          address1: "Main Road",
+          address2: "Challapalli",
+          district: "KRISHNA - 521126",
+          company: "bpcl",
+        },
+        {
+          name: "Movva Service Station",
+          address1: "Highway Point",
+          address2: "Movva",
+          district: "KRISHNA - 521135",
+          company: "bpcl",
+        },
+        {
+          name: "Sri Datta Service Stn",
+          address1: "Main Center",
+          address2: "Mandavalli",
+          district: "KRISHNA - 521137",
+          company: "bpcl",
+        },
+        {
+          name: "Kaikaluru Service",
+          address1: "Market Road",
+          address2: "Kaikaluru",
+          district: "KRISHNA - 521333",
+          company: "bpcl",
+        },
+        {
+          name: "Coastal Service Point",
+          address1: "Main Road",
+          address2: "Mudinepalli",
+          district: "KRISHNA - 521329",
+          company: "bpcl",
+        },
+        {
+          name: "Sri Venkata Service",
+          address1: "Center Point",
+          address2: "Kruthivennu",
+          district: "KRISHNA - 521321",
+          company: "bpcl",
+        },
+        {
+          name: "Nagayalanka Service",
+          address1: "Main Road",
+          address2: "Nagayalanka",
+          district: "KRISHNA - 521124",
+          company: "bpcl",
+        },
+        {
+          name: "AK Service Station",
+          address1: "Highway Point",
+          address2: "A Konduru",
+          district: "KRISHNA - 521227",
+          company: "bpcl",
+        },
+      ];
+
+      function fillRandomAddress() {
+        // Get the selected company
+        const selectedCompany = document.querySelector(
+          'input[name="company"]:checked',
+        ).value;
+
+        // Filter pumps based on selected company
+        const companyPumps = verifiedPetrolPumps.filter(
+          (pump) => pump.company === selectedCompany,
+        );
+
+        if (companyPumps.length === 0) {
+          alert("No petrol pumps found for the selected company");
+          return;
+        }
+
+        const randomPump =
+          companyPumps[Math.floor(Math.random() * companyPumps.length)];
+
+        document.getElementById("stationName").value = randomPump.name;
+        document.getElementById("address1").value = randomPump.address1;
+        document.getElementById("address2").value = randomPump.address2;
+        document.getElementById("district").value = randomPump.district;
+
+        // Update the combined address textarea
+        const combinedAddress = `${randomPump.address1}\n${randomPump.address2}\n${randomPump.district}`;
+        document.getElementById("combinedAddress").value = combinedAddress;
+
+        // Update the preview
+        updateBillPreview();
+      }
+
+      const companyLogos = {
+        hp: "../assets/img/hp.png",
+        iocl: "../assets/img/iocl.png",
+        bpcl: "../assets/img/bpcl.png",
+      };
+
+      function updateLogo(company) {
+        const logoImg = document.getElementById("companyLogo");
+        logoImg.src = companyLogos[company];
+        logoImg.alt = `${company.toUpperCase()} Logo`;
+      }
+
+      // Add change event listeners to radio buttons
+      document.querySelectorAll('input[name="company"]').forEach((radio) => {
+        radio.addEventListener("change", (e) => {
+          if (e.target.checked) {
+            updateLogo(e.target.value);
+            // Update bill number based on company
+            const billNoInput = document.getElementById("billNo");
+            if (billNoInput) {
+              billNoInput.value =
+                e.target.value === "iocl" ? "302984486" : "Oct-1234-ORGNL";
+            }
+            // Automatically switch template based on company
+            const templateSelector =
+              document.getElementById("templateSelector");
+            if (e.target.value === "iocl") {
+              templateSelector.value = "template2";
+            } else {
+              templateSelector.value = "template1";
+            }
+            updateTemplate();
+            updateBillPreview();
+          }
+        });
+      });
+
+      // Add change event listener to template selector
+      document
+        .getElementById("templateSelector")
+        .addEventListener("change", function (e) {
+          // Automatically switch company based on template
+          const companyInputs = document.querySelectorAll(
+            'input[name="company"]',
+          );
+          if (e.target.value === "template2") {
+            companyInputs.forEach((input) => {
+              if (input.value === "iocl") {
+                input.checked = true;
+                updateLogo("iocl");
+                // Set Indian Oil bill number
+                document.getElementById("billNo").value = "302984486";
+              }
+            });
+          } else {
+            companyInputs.forEach((input) => {
+              if (input.value === "hp") {
+                input.checked = true;
+                updateLogo("hp");
+                // Set HP bill number
+                document.getElementById("billNo").value = "Oct-1234-ORGNL";
+              }
+            });
+          }
+          updateTemplate();
+          updateBillPreview();
+        });
+
+      // Format date and time for display
+      function formatDateTime(separator = "/") {
+        const billDateInput = document.getElementById("billDate");
+        const billTimeInput = document.getElementById("billTime");
+
+        let date, time;
+
+        if (billDateInput && billDateInput.value) {
+          const [year, month, day] = billDateInput.value.split("-");
+          date = `${day}${separator}${month}${separator}${year}`;
+        } else {
+          const now = new Date();
+          // Format as DD-MM-YYYY
+          const day = String(now.getDate()).padStart(2, "0");
+          const month = String(now.getMonth() + 1).padStart(2, "0");
+          const year = now.getFullYear();
+          date = `${day}${separator}${month}${separator}${year}`;
+        }
+
+        if (billTimeInput && billTimeInput.value) {
+          // Split time into hours, minutes, and seconds
+          const [hours, minutes, seconds] = billTimeInput.value.split(":");
+          time = `${hours}:${minutes}:${seconds || "00"}`;
+        } else {
+          const now = new Date();
+          time = now.toLocaleTimeString("en-IN", {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: false,
+          });
+        }
+
+        return { date, time };
+      }
+
+      // Set default date and time
+      function setDefaultDateTime() {
+        const now = new Date();
+        const billDateInput = document.getElementById("billDate");
+        const billTimeInput = document.getElementById("billTime");
+
+        if (billDateInput && !billDateInput.value) {
+          const year = now.getFullYear();
+          const month = String(now.getMonth() + 1).padStart(2, "0");
+          const day = String(now.getDate()).padStart(2, "0");
+          billDateInput.value = `${year}-${month}-${day}`;
+        }
+
+        if (billTimeInput && !billTimeInput.value) {
+          const hours = String(now.getHours()).padStart(2, "0");
+          const minutes = String(now.getMinutes()).padStart(2, "0");
+          const seconds = String(now.getSeconds()).padStart(2, "0");
+          billTimeInput.value = `${hours}:${minutes}:${seconds}`;
+        }
+
+        updateBillPreview();
+      }
+
+      // Call when page loads
+      window.addEventListener("DOMContentLoaded", function () {
+        setDefaultDateTime();
+
+        // Add specific listeners for date and time inputs
+        const dateInput = document.getElementById("billDate");
+        const timeInput = document.getElementById("billTime");
+
+        dateInput.addEventListener("change", function () {
+          updateBillPreview();
+        });
+
+        timeInput.addEventListener("change", function () {
+          updateBillPreview();
+        });
+
+        // Add live update listeners to all form inputs
+        const form = document.getElementById("billForm");
+        const inputs = form.querySelectorAll("input, select");
+        inputs.forEach((input) => {
+          if (input.id !== "billDate" && input.id !== "billTime") {
+            input.addEventListener("input", updateBillPreview);
+            input.addEventListener("change", updateBillPreview);
+          }
+        });
+
+        // Initial preview and zoom
+        updateBillPreview();
+        currentZoom = 125; // Set default zoom to 125%
+        updatePreviewZoom();
+        updatePaperEffect("1");
+        updateTemplate();
+      });
+
+      function formatBillContent(data) {
+        const selectedTemplate =
+          document.getElementById("templateSelector").value;
+
+        if (selectedTemplate === "template1") {
+          return formatTemplate1(data);
+        } else {
+          return formatTemplate2(data);
+        }
+      }
+
+      function updateTemplate() {
+        const selectedTemplate =
+          document.getElementById("templateSelector").value;
+        const billOutput = document.getElementById("billOutput");
+        const template2Fields = document.getElementById("template2Fields");
+
+        // Remove existing template classes
+        billOutput.classList.remove("template1", "template2");
+
+        // Add selected template class
+        billOutput.classList.add(selectedTemplate);
+
+        // Show/hide template2 specific fields
+        if (template2Fields) {
+          template2Fields.style.display =
+            selectedTemplate === "template2" ? "block" : "none";
+        }
+
+        // Update form sections based on template
+        updateFormSections(selectedTemplate);
+
+        // Update the preview based on template
+        updateBillPreview();
+      }
+
+      function formatTemplate1(data) {
+        try {
+          // Function to pad right with spaces
+          function padRight(text = "", length) {
+            return String(text || "").padEnd(length);
+          }
+
+          // Function to create label with proper spacing after colon
+          function formatLabel(label = "", value = "") {
+            const labelBase = String(label || "").padEnd(7);
+            const colonPart = ": ";
+            const valuePart = String(value || "").padStart(0);
+            return `${labelBase}${colonPart}${valuePart}`;
+          }
+
+          const { date, time } = formatDateTime();
+
+          // Use the complete bill number as provided
+          const billNumber = data.billNo || "Oct-1234-ORGNL";
+
+          // Address block with proper alignment
+          const addressBlock = [
+            padRight(data.stationName || "", 25),
+            padRight(data.address1 || "", 25),
+            padRight(data.address2 || "", 25),
+            padRight(data.district || "", 25),
+            "", // Empty line after address
+          ].join("\n");
+
+          // Details block with proper alignment and spacing
+          const detailsBlock = [
+            formatLabel("Bill No", billNumber),
+            formatLabel("Trns No", data.transactionId || ""),
+            formatLabel("Atnd.ID", data.attendantId || ""),
+            formatLabel("Receipt", "Physical Receipt"),
+            formatLabel("Vehi.No", data.vehicleNo || "NotEntered"),
+            formatLabel("Mob .No", data.mobileNo || "NotEntered"),
+            formatLabel("Date", date || ""),
+            formatLabel("Time", time || ""),
+            formatLabel("FP. ID", data.fipNo || "11"),
+            formatLabel("Nozl No", data.nozzleNumber || "1"),
+            formatLabel("Fuel", ""),
+            formatLabel("Density", `${data.density || ""}Kg/m3`),
+            formatLabel("Preset", `NON PRESET`),
+            formatLabel("Rate", `Rs.${data.rate || ""}`),
+            formatLabel("Sale", `Rs.${data.totalAmount || ""}`),
+            formatLabel("Volume", `${data.volume || ""}L`),
+          ].join("\n");
+
+          return `${addressBlock}\n${detailsBlock}`;
+        } catch (error) {
+          console.error("Error formatting template 1:", error);
+          return "Error generating bill content";
+        }
+      }
+
+      // Add template-specific form sections
+      function updateFormSections(template) {
+        const template2Fields = document.getElementById("template2Fields");
+
+        if (template === "template2") {
+          if (!template2Fields) {
+            const formGrid = document.querySelector(".form-grid");
+            const template2HTML = `
+              <div id="template2Fields" class="form-group full-width">
+                <h4>Card Payment Details</h4>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="attendantName">Attendant Name</label>
+                    <input type="text" id="attendantName" class="form-control" oninput="updateBillPreview()">
+                  </div>
+                  <div class="form-group">
+                    <label for="cardNumber">Card Number</label>
+                    <input type="text" id="cardNumber" class="form-control" value="6529 22** **** 6839 CHIP" oninput="updateBillPreview()">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="cardType">Card Type</label>
+                    <input type="text" id="cardType" class="form-control" value="RUPAY" oninput="updateBillPreview()">
+                  </div>
+                  <div class="form-group">
+                    <label for="approvalCode">Approval Code</label>
+                    <input type="text" id="approvalCode" class="form-control" value="138462" oninput="updateBillPreview()">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="rrnNumber">RRN Number</label>
+                    <input type="text" id="rrnNumber" class="form-control" value="507418013450" oninput="updateBillPreview()">
+                  </div>
+                  <div class="form-group">
+                    <label for="tcNumber">TC Number</label>
+                    <input type="text" id="tcNumber" class="form-control" value="31FC4ECE5B768C1D" oninput="updateBillPreview()">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="tsi">TSI</label>
+                    <input type="text" id="tsi" class="form-control" value="F800" oninput="updateBillPreview()">
+                  </div>
+                  <div class="form-group">
+                    <label for="atc">ATC</label>
+                    <input type="text" id="atc" class="form-control" value="******" oninput="updateBillPreview()">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="aid">AID</label>
+                    <input type="text" id="aid" class="form-control" value="A0000005241010" oninput="updateBillPreview()">
+                  </div>
+                  <div class="form-group">
+                    <label for="aid2">AID 2</label>
+                    <input type="text" id="aid2" class="form-control" oninput="updateBillPreview()">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="productCode">Product Code</label>
+                    <input type="text" id="productCode" class="form-control" value="XP95" oninput="updateBillPreview()">
+                  </div>
+                  <div class="form-group">
+                    <label for="transactionId">Transaction ID</label>
+                    <input type="text" id="transactionId" class="form-control" value="302877255" oninput="updateBillPreview()">
+                  </div>
+                </div>
+              </div>
+            `;
+            formGrid.insertAdjacentHTML("beforeend", template2HTML);
+          }
+          template2Fields.style.display = "block";
+        } else {
+          if (template2Fields) {
+            template2Fields.style.display = "none";
+          }
+        }
+      }
+
+      function formatTemplate2(data) {
+        try {
+          const { date, time } = formatDateTime("-");
+
+          function padCenter(text, width, isLarge = false) {
+            text = String(text || "");
+            if (text.length >= width) return text;
+            const padding = width - text.length;
+            const leftPad = Math.max(0, Math.floor(padding / 2));
+            const rightPad = Math.max(0, padding - leftPad);
+            return isLarge
+              ? " ".repeat(leftPad) +
+                  "<large>" +
+                  text +
+                  "</large>" +
+                  " ".repeat(rightPad)
+              : " ".repeat(leftPad) + text + " ".repeat(rightPad);
+          }
+
+          function padRight(text, width) {
+            text = String(text || "");
+            if (text.length >= width) return text;
+            return text + " ".repeat(Math.max(0, width - text.length));
+          }
+
+          function padLeft(text, width) {
+            text = String(text || "");
+            if (text.length >= width) return text;
+            return " ".repeat(Math.max(0, width - text.length)) + text;
+          }
+
+          const width = 45;
+          const labelWidth = 25;
+          let dashedLine = " ".repeat(3);
+          dashedLine += "-".repeat(width - 10);
+          dashedLine += " ".repeat(5);
+
+          let dashedLine2 = " ".repeat(5);
+          dashedLine2 += "-".repeat(width - 14);
+          dashedLine2 += " ".repeat(5);
+          // Use dynamic station data for header
+          const stationName = data.stationName || "";
+          const address1 = data.address1 || "";
+          const address2 = data.address2 || "";
+          const district = data.district || "";
+
+          const header = [
+            "",
+            padCenter(stationName, width),
+            padCenter(address1, width),
+            padCenter(address2, width),
+            padCenter(district, width),
+            padRight(`Attendant Name: ${data.attendantName || ""}`, width),
+            padRight(
+              `DATE: ${padRight(date, 10)}${" ".repeat(12)}TIME: ${time}`,
+              width,
+            ),
+            padRight(
+              `MID: ${data.mid || "470000099204672"}${" ".repeat(8)}TID: ${
+                data.billNo || ""
+              }`,
+              width,
+            ),
+            padRight(
+              `BATCH No: ${padRight("000078", 14)}INVOICE No: 001094`,
+              width,
+            ),
+            `<span class=\"net-amount-highlight\">` +
+              padCenter(`Sale`, 22) +
+              `</span>`,
+            padRight(`CARD ${data.cardNumber || ""}`, width),
+            padRight(
+              `${data.cardType || ""}${" ".repeat(22)}EXP DATE: **/**`,
+              width,
+            ),
+            padRight(`Txn Type: CARD`, width),
+            padRight(
+              `APPR CODE: ${data.approvalCode || ""}${" ".repeat(8)}RRN: ${
+                data.rrnNumber || ""
+              }`,
+              width,
+            ),
+            padRight(`TC:${" ".repeat(23)}${data.tcNumber || ""}`, width),
+            padRight(`TSI: F800${" ".repeat(22)}ATC: ******`, width),
+            padRight(`TVR${" ".repeat(29)}${data.tvr || ""}`, width),
+            padRight(`AID${" ".repeat(25)}${data.aid || ""}`, width),
+            padRight(`Product:${" ".repeat(30)}XP95`, width),
+            padRight(
+              `Txn Id:${" ".repeat(26)}${data.transactionId || ""}`,
+              width,
+            ),
+            padRight(
+              `Unit Price: <span style=\"font-family: Arial, sans-serif; font-weight: 400; color: #666;\">₹</span>${
+                data.rate || ""
+              }${" ".repeat(5)}Quantity: ${data.volume || ""}Ltr`,
+              width,
+            ),
+            padRight(
+              `Pump No: ${data.nozzleNumber || ""}${" ".repeat(19)}Nozzle No: ${
+                data.fipNo || ""
+              }`,
+              width,
+            ),
+            padRight(
+              `Total Sale${" ".repeat(
+                24,
+              )}<span style=\"font-family: Arial, sans-serif; font-weight: 400; color: #666;\">₹</span>${
+                data.totalAmount || ""
+              }`,
+              width,
+            ),
+            dashedLine,
+            `<span class=\"net-amount-highlight\">` +
+              padRight(
+                `Net Amount${" ".repeat(
+                  5,
+                )}<span style=\"font-family: Arial, sans-serif; font-weight: 400; color: #666;\">₹</span> ${
+                  data.totalAmount || ""
+                }`,
+                width,
+              ) +
+              `</span>`,
+            dashedLine,
+            `<span class=\"pin-signature-highlight\">` +
+              padCenter("PIN VERIFIED OK", 33) +
+              `</span>`,
+            `<span class=\"pin-signature-highlight\">` +
+              padCenter("SIGNATURE NOT REQUIRED", 33) +
+              `</span>`,
+            dashedLine2,
+            `<span class=\"agreement-highlight\">` +
+              padCenter("I AGREE TO PAY AS PER CARD ISSUER AGREEMENT", width) +
+              `</span>`,
+            padCenter("CUSTOMER COPY", width),
+            padCenter(data.version || "1.07.14.20241216", width),
+            "",
+            "__FISERV_LOGO__",
+          ].join("\n");
+
+          return header;
+        } catch (error) {
+          console.error("Error formatting template 2:", error);
+          return "Error generating bill content";
+        }
+      }
+
+      function updateBillPreview() {
+        try {
+          const form = document.getElementById("billForm");
+          const formData = new FormData(form);
+          const data = Object.fromEntries(formData.entries());
+
+          // Calculate total amount
+          const rate = parseFloat(data.rate || 0);
+          const volume = parseFloat(data.volume || 0);
+          data.totalAmount = (rate * volume).toFixed(2);
+
+          // Update the total amount input
+          const totalAmountInput = document.getElementById("totalAmount");
+          if (totalAmountInput) {
+            totalAmountInput.value = data.totalAmount;
+          }
+
+          const billContent = document.querySelector(".bill-content");
+          if (billContent) {
+            billContent.style.whiteSpace = "pre";
+            let content = formatBillContent(data);
+            // Replace <large> tags with spans
+            content = content.replace(
+              /<large>(.*?)<\/large>/g,
+              (match, text) => {
+                return text
+                  .split("")
+                  .map((char) => char + " ")
+                  .join("");
+              },
+            );
+            // Replace the FISERV logo placeholder with the image
+            content = content.replace(
+              "__FISERV_LOGO__",
+              `<div style=\"text-align:center;\"><img src=\"/logos/fiserv-logo.png\" alt=\"Fiserv Logo\" style=\"height:25px; margin: 4px auto; display:block; \" /></div>`,
+            );
+            billContent.innerHTML = content;
+          }
+        } catch (error) {
+          console.error("Error updating bill preview:", error);
+        }
+      }
+
+      let currentZoom = 125;
+      const zoomStep = 25;
+      const maxZoom = 300;
+      const minZoom = 50;
+
+      function updatePreviewZoom() {
+        const billOutput = document.getElementById("billOutput");
+        if (billOutput) {
+          billOutput.style.transform = `scale(${currentZoom / 100})`;
+          document.getElementById("zoomLevel").textContent = `${currentZoom}%`;
+        }
+      }
+
+      function zoomIn() {
+        if (currentZoom < maxZoom) {
+          currentZoom += zoomStep;
+          updatePreviewZoom();
+        }
+      }
+
+      function zoomOut() {
+        if (currentZoom > minZoom) {
+          currentZoom -= zoomStep;
+          updatePreviewZoom();
+        }
+      }
+
+      function resetZoom() {
+        currentZoom = 125;
+        updatePreviewZoom();
+      }
+
+      function updatePaperEffect(effect) {
+        const previewContainer = document.querySelector(".preview-container");
+        // Remove any existing paper effect classes
+        previewContainer.classList.remove(
+          "paper-effect-1",
+          "paper-effect-2",
+          "paper-effect-3",
+          "paper-effect-4",
+          "paper-effect-5",
+          "paper-effect-6",
+          "paper-effect-7",
+          "paper-effect-8",
+        );
+        // Add the selected effect class
+        previewContainer.classList.add(`paper-effect-${effect}`);
+      }
+
+      const randomAttendantNames = [
+        "Ramesh Reddy",
+        "Srinivas Rao",
+        "Venkatesh Babu",
+        "Lakshmi Narayana",
+        "Suresh Kumar",
+        "Anil Kumar",
+        "Prasad Rao",
+        "Ravi Teja",
+        "Chandra Sekhar",
+        "Mohan Krishna",
+        "Subba Rao",
+        "Nagarjuna Reddy",
+        "Satya Prasad",
+        "Kiran Kumar",
+        "Siva Prasad",
+        "Madhavi Latha",
+        "Padmaja Devi",
+        "Srilatha Reddy",
+        "Rajasekhar Reddy",
+        "Bhaskar Rao",
+        "Satyam Naidu",
+        "Vijaya Lakshmi",
+        "Sudhakar Reddy",
+        "Mallikarjun Rao",
+        "Uma Maheswari",
+      ];
+      function fillRandomAttendantName() {
+        const name =
+          randomAttendantNames[
+            Math.floor(Math.random() * randomAttendantNames.length)
+          ];
+        document.getElementById("attendantName").value =
+          name.toLocaleUpperCase();
+        updateBillPreview();
+      }
+
+      function fillRandomMID() {
+        // The current MID length is 15 digits, and should start with '4700000'
+        const prefix = "4700000";
+        const length = 15;
+        let mid = prefix;
+        for (let i = 0; i < length - prefix.length; i++) {
+          mid += Math.floor(Math.random() * 10);
+        }
+        document.getElementById("mid").value = mid;
+        updateBillPreview();
+      }
+
+      function fillRandomTVR() {
+        // TVR: 00000 + 5 random digits
+        let tvr = "00000";
+        for (let i = 0; i < 5; i++) {
+          tvr += Math.floor(Math.random() * 10);
+        }
+        document.getElementById("tvr").value = tvr;
+        updateBillPreview();
+      }
+
+      function fillRandomAID() {
+        // AID: A000000 + 7 random digits
+        let aid = "A000000";
+        for (let i = 0; i < 7; i++) {
+          aid += Math.floor(Math.random() * 10);
+        }
+        document.getElementById("aid").value = aid;
+        updateBillPreview();
+      }
+
+      function fillRandomApprovalCode() {
+        // Approval Code: 1XXXXX (1 followed by 5 random digits)
+        let code = "1";
+        for (let i = 0; i < 5; i++) {
+          code += Math.floor(Math.random() * 10);
+        }
+        document.getElementById("approvalCode").value = code;
+        updateBillPreview();
+      }
+
+      function fillRandomTSI() {
+        // TSI: XY00 (2 uppercase letters, ends with 00)
+        const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        let tsi = "";
+        for (let i = 0; i < 2; i++) {
+          tsi += letters[Math.floor(Math.random() * letters.length)];
+        }
+        tsi += "00";
+        document.getElementById("tsi").value = tsi;
+        updateBillPreview();
+      }
+
+      function fillRandomBatchNo() {
+        // Batch No: 0000 + 2 random digits (e.g., 000045)
+        let batch = "0000";
+        for (let i = 0; i < 2; i++) {
+          batch += Math.floor(Math.random() * 10);
+        }
+        document.getElementById("batchNo").value = batch;
+        updateBillPreview();
+      }
+
+      function fillRandomRRN() {
+        // RRN: 12-digit number
+        let rrn = "";
+        for (let i = 0; i < 12; i++) {
+          rrn += Math.floor(Math.random() * 10);
+        }
+        document.getElementById("rrnNumber").value = rrn;
+        updateBillPreview();
+      }
+
+      function fillRandomTCNumber() {
+        // TC Number: 16-character uppercase hexadecimal string
+        const hex = "0123456789ABCDEF";
+        let tc = "";
+        for (let i = 0; i < 16; i++) {
+          tc += hex[Math.floor(Math.random() * hex.length)];
+        }
+        document.getElementById("tcNumber").value = tc;
+        updateBillPreview();
+      }
+
+      function fillRandomVersion() {
+        // Version: 1.07.XX.YYYYMMDD (XX: 10-99, YYYY > 2024, date < today)
+        const xx = Math.floor(Math.random() * 90) + 10;
+        const minDate = new Date("2024-01-01");
+        const maxDate = new Date("2024-12-31");
+        // Get random date between minDate and maxDate
+        const randomTime =
+          minDate.getTime() +
+          Math.random() * (maxDate.getTime() - minDate.getTime());
+        const randomDate = new Date(randomTime);
+        const year = randomDate.getFullYear();
+        const month = String(randomDate.getMonth() + 1).padStart(2, "0");
+        const day = String(randomDate.getDate()).padStart(2, "0");
+        const version = `1.07.${xx}.${year}${month}${day}`;
+        document.getElementById("version").value = version;
+        updateBillPreview();
+      }
+    </script>
+  </body>
+</html>

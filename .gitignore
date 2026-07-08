@@ -4,8 +4,3 @@ node_modules/
 .claude/
 CLAUDE.md
 .env
-
-# Excluded from publish
-pages/
-assets/img/
-fuel/
