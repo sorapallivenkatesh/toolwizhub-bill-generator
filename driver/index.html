@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Driver Salary Receipt</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Indie+Flower&family=Kalam:wght@300;400;700&family=Satisfy&family=Shadows+Into+Light&family=Architects+Daughter&family=Caveat:wght@400;700&family=Permanent+Marker&family=Rock+Salt&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <style>
+      body {
+        background-color: #f5f5f5;
+        padding: 0 10px;
+        margin: 0;
+        min-width: fit-content;
+        font-family: Arial, sans-serif;
+      }
+      .page-container {
+        margin: 20px auto;
+        width: fit-content;
+        display: flex;
+        flex-direction: row;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+      }
+      .form-container {
+        background-color: #f8f9fa;
+        padding: 25px;
+        border-radius: 8px 0 0 8px;
+        width: 320px;
+        border-right: 1px solid #dee2e6;
+      }
+      .form-title {
+        margin-top: 0;
+        color: #333;
+        border-bottom: 2px solid #4caf50;
+        padding-bottom: 10px;
+        margin-bottom: 20px;
+      }
+      .form-group {
+        margin-bottom: 15px;
+      }
+      .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+        color: #555;
+      }
+      .form-group input,
+      .form-group select {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        box-sizing: border-box;
+        transition: border-color 0.3s;
+      }
+      .form-group input:focus,
+      .form-group select:focus,
+      .form-group textarea:focus {
+        border-color: #4caf50;
+        outline: none;
+        box-shadow: 0 0 4px rgba(76, 175, 80, 0.3);
+      }
+      .form-group textarea {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        box-sizing: border-box;
+        height: 70px;
+        resize: vertical;
+      }
+      .btn-generate {
+        background-color: #4caf50;
+        color: white;
+        padding: 12px 15px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 16px;
+        width: 100%;
+        font-weight: bold;
+        transition: background-color 0.3s;
+        margin-bottom: 10px;
+      }
+      .btn-generate:hover {
+        background-color: #45a049;
+      }
+      .btn-print {
+        background-color: #008cba;
+        color: white;
+        padding: 12px 15px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 16px;
+        width: 100%;
+        font-weight: bold;
+        transition: background-color 0.3s;
+      }
+      .btn-print:hover {
+        background-color: #007099;
+      }
+      .receipt-container {
+        background-color: white;
+        width: 700px;
+        min-height: 800px;
+        padding: 50px;
+        box-sizing: border-box;
+        position: relative;
+        border-radius: 0 8px 8px 0;
+        font-family: Arial, sans-serif;
+      }
+      .receipt-header {
+        text-align: right;
+        margin-bottom: 50px;
+      }
+      .receipt-format {
+        font-family: Arial;
+        font-weight: bold;
+        font-size: 9pt;
+      }
+      .receipt-title {
+        text-align: center;
+        font-size: 14px;
+        font-weight: bold;
+        margin-bottom: 60px;
+      }
+      .receipt-content {
+        font-size: 16px;
+        line-height: 1.8;
+      }
+      .receipt-body {
+        margin-bottom: 60px;
+        font-weight: normal;
+      }
+      .photo-area {
+        margin-top: 60px;
+        width: 400px;
+        height: 200px;
+        background-color: #e6f0ff;
+        border: 1px solid #aaa;
+        margin-left: auto;
+        margin-right: auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #555;
+        font-weight: bold;
+        transition: border 0.3s;
+      }
+      .photo-area.no-border {
+        border: none !important;
+        background-color: transparent;
+      }
+      .photo-area img {
+        filter: grayscale(100%);
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+      /* Handwritten style for filled data */
+      .handwritten {
+        font-size: 1.2em;
+        color: #0000ff;
+        letter-spacing: 0.5px;
+        font-weight: bold;
+      }
+      /* Override for address text */
+      .handwritten.address-text {
+        font-size: 14px !important;
+        color: #000000 !important;
+        letter-spacing: 0.5px !important;
+        font-weight: bold !important;
+      }
+      /* Style overrides for specific handwriting fonts */
+      .style-normal.address-text {
+        font-size: 14px !important;
+      }
+      .style-dancing.address-text {
+        font-size: 14px !important;
+      }
+      .style-great-vibes.address-text {
+        font-size: 14px !important;
+      }
+      .style-indie-flower.address-text {
+        font-size: 14px !important;
+      }
+      .style-kalam.address-text {
+        font-size: 14px !important;
+      }
+      .style-satisfy.address-text {
+        font-size: 14px !important;
+      }
+      .style-shadows.address-text {
+        font-size: 14px !important;
+      }
+      .style-architects.address-text {
+        font-size: 14px !important;
+      }
+      .style-caveat.address-text {
+        font-size: 14px !important;
+      }
+      .style-permanent.address-text {
+        font-size: 14px !important;
+      }
+      .style-rock-salt.address-text {
+        font-size: 14px !important;
+      }
+      @media print {
+        .form-container {
+          display: none;
+        }
+        body {
+          background-color: white;
+        }
+        .page-container {
+          margin: 0;
+          box-shadow: none;
+        }
+        .receipt-container {
+          width: 100%;
+          padding: 20px;
+          border-radius: 0;
+        }
+      }
+      /* Handwritten styles */
+      .style-normal {
+        font-family: Arial, sans-serif;
+        font-weight: bold;
+        font-size: 16px;
+        color: #333;
+        letter-spacing: normal;
+      }
+
+      .style-dancing {
+        font-family: "Dancing Script", cursive;
+        font-weight: 700;
+      }
+
+      .style-great-vibes {
+        font-family: "Great Vibes", cursive;
+        font-weight: 700;
+      }
+
+      .style-indie-flower {
+        font-family: "Indie Flower", cursive;
+        font-weight: 700;
+      }
+
+      .style-kalam {
+        font-family: "Kalam", cursive;
+        font-weight: 700;
+      }
+
+      .style-satisfy {
+        font-family: "Satisfy", cursive;
+        font-weight: 700;
+      }
+
+      .style-shadows {
+        font-family: "Shadows Into Light", cursive;
+        font-weight: 700;
+      }
+
+      .style-architects {
+        font-family: "Architects Daughter", cursive;
+        font-weight: 700;
+      }
+
+      .style-caveat {
+        font-family: "Caveat", cursive;
+        font-weight: 700;
+      }
+
+      .style-permanent {
+        font-family: "Permanent Marker", cursive;
+        font-weight: 700;
+      }
+
+      .style-rock-salt {
+        font-family: "Rock Salt", cursive;
+        font-weight: 700;
+      }
+
+      .style-selector {
+        margin-bottom: 20px;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        background-color: #f8f9fa;
+      }
+
+      .style-selector label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+        color: #555;
+      }
+
+      .style-selector select {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        background-color: white;
+      }
+
+      .style-preview {
+        margin-top: 10px;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        background-color: white;
+        text-align: center;
+      }
+
+      .signature-section {
+        margin-top: 20px;
+        margin-bottom: 20px;
+        text-align: right;
+      }
+      .signature-title {
+        font-size: 16px;
+        margin-bottom: 20px;
+        text-align: right;
+      }
+      .signature-row {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        margin-bottom: 5px;
+      }
+      /* .signature-row.driver {
+        justify-content: flex-start;
+        gap: 20px;
+      } */
+      .signature-label {
+        font-size: 16px;
+        display: flex;
+        align-items: flex-end;
+        padding-right: 15px;
+      }
+      .signature-label.bold {
+        font-weight: bold;
+      }
+      .signature-line {
+        width: 200px;
+        text-align: center;
+        position: relative;
+        display: inline-flex;
+        align-items: flex-end;
+      }
+      .signature-line::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: black;
+      }
+      .signature-space {
+        width: 200px;
+        display: inline-block;
+        text-align: left;
+      }
+      .signature-image {
+        max-width: 200px;
+        max-height: 80px;
+        object-fit: contain;
+        vertical-align: middle;
+        margin-left: 0;
+      }
+      button[type="submit"]:active {
+        background: #2d6da3;
+        box-shadow: 0 1px 2px rgba(74, 144, 226, 0.2);
+        transform: translateY(0);
+      }
+
+      .btn-print,
+      .btn-save {
+        width: 100%;
+        padding: 12px 15px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: bold;
+        transition: background-color 0.3s;
+        margin-bottom: 10px;
+      }
+
+      .btn-print {
+        background-color: #008cba;
+        color: white;
+      }
+
+      .btn-save {
+        background-color: #4caf50;
+        color: white;
+      }
+
+      .btn-print:hover {
+        background-color: #007099;
+      }
+
+      .btn-save:hover {
+        background-color: #45a049;
+      }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/bill-generator-theme.css?v=9" />
+  <link rel="icon" type="image/webp" href="../assets/favicon.webp" />
+  <script>try {{ if (sessionStorage.getItem("bill-generator:splashed")) document.documentElement.classList.add("no-splash"); }} catch (e) {{}}</script>
+</head>
+  <body>
+  <div class="bk-splash" id="bk-splash" aria-hidden="true">
+    <div class="bk-splash__stage">
+      <div class="bk-splash__glow"></div>
+      <img class="bk-splash__logo" src="../assets/logo-full.webp" alt="ToolWizHub" width="140" height="140" />
+      <div class="bk-splash__word">Bill Generator</div>
+      <div class="bk-splash__bar"><span></span></div>
+    </div>
+  </div>
+  <div class="bk-wrap">
+    <header class="bk-appbar">
+      <a class="bk-brand" href="../" aria-label="Bill Generator home">
+        <img src="../assets/logo-icon.webp" alt="ToolWizHub" width="42" height="42" />
+        <span><b>ToolWizHub</b><span>Driver Salary</span></span>
+      </a>
+    </header>
+  </div>
+    <div class="page-container">
+      <!-- Form section on the left -->
+      <div class="form-container">
+        <h2 class="form-title">Driver Salary Receipt Form</h2>
+
+        <div class="style-selector">
+          <label for="fontStyle">Select Handwriting Style:</label>
+          <select id="fontStyle" onchange="updateFontStyle()">
+            <option value="style-normal">Normal</option>
+            <option value="style-dancing">Dancing Script</option>
+            <option value="style-great-vibes">Great Vibes</option>
+            <option value="style-indie-flower">Indie Flower</option>
+            <option value="style-kalam">Kalam</option>
+            <option value="style-satisfy">Satisfy</option>
+            <option value="style-shadows">Shadows Into Light</option>
+            <option value="style-architects">Architects Daughter</option>
+            <option value="style-caveat">Caveat</option>
+            <option value="style-permanent">Permanent Marker</option>
+            <option value="style-rock-salt">Rock Salt</option>
+          </select>
+          <div class="style-preview">
+            <span id="stylePreview">Preview Text</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="amount">Amount (₹):</label>
+          <input
+            type="number"
+            id="amount"
+            data-env="DRIVER_AMOUNT"
+            placeholder="Enter amount"
+          />
+        </div>
+        <div class="form-group">
+          <label for="receiverName">Received From (Mr/Ms):</label>
+          <input
+            type="text"
+            id="receiverName"
+            data-env="DRIVER_RECEIVED_FROM"
+            placeholder="Enter name"
+          />
+        </div>
+        <div class="form-group">
+          <label for="month">Month of Service:</label>
+          <select id="month">
+            <option value="January">January</option>
+            <option value="February">February</option>
+            <option value="March">March</option>
+            <option value="April">April</option>
+            <option value="May">May</option>
+            <option value="June">June</option>
+            <option value="July">July</option>
+            <option value="August">August</option>
+            <option value="September">September</option>
+            <option value="October">October</option>
+            <option value="November">November</option>
+            <option value="December">December</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="carNumber">Car Number:</label>
+          <input
+            type="text"
+            id="carNumber"
+            data-env="DRIVER_CAR"
+            placeholder="Enter car number"
+          />
+        </div>
+        <div class="form-group">
+          <label for="driverName">Driver Name:</label>
+          <input
+            type="text"
+            id="driverName"
+            data-env="DRIVER_NAME"
+            placeholder="Enter driver name"
+          />
+        </div>
+        <div class="form-group">
+          <label for="driverAddress">Driver Address:</label>
+          <textarea id="driverAddress" data-env="DRIVER_ADDRESS" placeholder="Enter driver address"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="licenseNumber">Driving License Number:</label>
+          <input
+            type="text"
+            id="licenseNumber"
+            data-env="DRIVER_LICENSE"
+            placeholder="Enter license number"
+          />
+        </div>
+        <div class="form-group">
+          <label for="date">Date:</label>
+          <input type="date" id="date" />
+        </div>
+        <div class="form-group">
+          <label for="photoUpload">Upload Driver's Licence Photo:</label>
+          <input type="file" id="photoUpload" accept="image/*" />
+        </div>
+        <div class="form-group">
+          <label for="signatureUpload">Upload Signature:</label>
+          <input type="file" id="signatureUpload" accept="image/*" />
+        </div>
+        <button id="printBtn" class="btn-print">Print Receipt</button>
+        <button id="saveImageBtn" class="btn-save">Save as Image</button>
+      </div>
+
+      <!-- Receipt section on the right -->
+      <div class="receipt-container">
+        <div class="receipt-header">
+          <div class="receipt-format">DRIVER'S RECEIPT FORMAT</div>
+        </div>
+
+        <div class="receipt-title">RECEIPT</div>
+
+        <div class="receipt-content">
+          <div class="receipt-body">
+            Received Rs.
+            <span id="displayAmount" class="handwritten">25000</span> (Rupees
+            <span id="displayAmountWords" class="handwritten"
+              >Twenty Five Thousand Rupees</span
+            >
+            only) from Mr/Ms.
+            <span id="displayReceiverName" class="handwritten"
+              >Sorapalli Yaswanth Sri Venkatesh</span
+            >
+            towards services provided for the month of
+            <span id="displayMonth" class="handwritten">…………….....</span> for
+            driving Car No.
+            <span id="displayCarNumber" class="handwritten">AP39SP1017</span>
+          </div>
+
+          <div class="signature-section">
+            <div class="signature-row driver">
+              <span class="signature-label">Driver Signature</span>
+              <span class="signature-space" id="signatureSpace">&nbsp;</span>
+            </div>
+            <div class="signature-row">
+              <span class="signature-label">Name/Address:</span>
+              <span class="signature-line">
+                <span
+                  id="displayDriverName"
+                  class="handwritten address-text"
+                ></span>
+              </span>
+            </div>
+            <div class="signature-row">
+              <span class="signature-label" style="visibility: hidden"
+                >Name/Address:</span
+              >
+              <span class="signature-line">
+                <span
+                  id="displayDriverAddressLine1"
+                  class="handwritten address-text"
+                  >29/20 CPWD Quarters,</span
+                >
+              </span>
+            </div>
+            <div class="signature-row">
+              <span class="signature-label" style="visibility: hidden"
+                >Name/Address:</span
+              >
+              <span class="signature-line">
+                <span
+                  id="displayDriverAddressLine2"
+                  class="handwritten address-text"
+                  >Natesan Salai, KK Nagar,</span
+                >
+              </span>
+            </div>
+            <div class="signature-row">
+              <span class="signature-label" style="visibility: hidden"
+                >Name/Address:</span
+              >
+              <span class="signature-line">
+                <span
+                  id="displayDriverAddressLine3"
+                  class="handwritten address-text"
+                  >Chennai TN 600078</span
+                >
+              </span>
+            </div>
+            <div class="signature-row">
+              <span class="signature-label bold">Driving License No.</span>
+              <span class="signature-line">
+                <span
+                  id="displayLicenseNumber"
+                  class="handwritten"
+                  style="display: inline-block; width: 100%; text-align: center"
+                  >TN09 20210007209</span
+                >
+              </span>
+            </div>
+            <div style="text-align: left; margin-top: 20px">
+              <span style="font-size: 16px">Date: </span>
+              <span id="displayDate" class="handwritten" style="font-size: 16px"
+                >……………………</span
+              >
+            </div>
+          </div>
+
+          <div class="photo-area" id="photoArea">
+            Put Driver's Driving Licence Photo here
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Function to update font style
+      function updateFontStyle() {
+        const selectedStyle = document.getElementById("fontStyle").value;
+        const preview = document.getElementById("stylePreview");
+        preview.className = selectedStyle + " handwritten";
+
+        // Update all handwritten elements
+        const handwrittenElements = document.querySelectorAll(".handwritten");
+        handwrittenElements.forEach((element) => {
+          const isAddress = element.classList.contains("address-text");
+          if (selectedStyle === "style-normal") {
+            element.style.color = isAddress ? "#000000" : "#333";
+            element.style.fontSize = isAddress ? "14px" : "16px";
+            element.style.letterSpacing = "normal";
+          } else {
+            element.style.color = isAddress ? "#000000" : "#333";
+            element.style.fontSize = isAddress ? "14px" : "1.2em";
+            element.style.letterSpacing = "normal";
+          }
+          element.className =
+            "handwritten " + (isAddress ? "address-text " : "") + selectedStyle;
+        });
+      }
+
+      // Function to convert number to words
+      function numberToWords(num) {
+        const ones = [
+          "",
+          "One",
+          "Two",
+          "Three",
+          "Four",
+          "Five",
+          "Six",
+          "Seven",
+          "Eight",
+          "Nine",
+        ];
+        const tens = [
+          "",
+          "",
+          "Twenty",
+          "Thirty",
+          "Forty",
+          "Fifty",
+          "Sixty",
+          "Seventy",
+          "Eighty",
+          "Ninety",
+        ];
+        const teens = [
+          "Ten",
+          "Eleven",
+          "Twelve",
+          "Thirteen",
+          "Fourteen",
+          "Fifteen",
+          "Sixteen",
+          "Seventeen",
+          "Eighteen",
+          "Nineteen",
+        ];
+
+        function convertLessThanThousand(n) {
+          if (n === 0) return "";
+
+          let words = "";
+
+          // Handle hundreds
+          if (n >= 100) {
+            words += ones[Math.floor(n / 100)] + " Hundred ";
+            n %= 100;
+          }
+
+          // Handle tens and ones
+          if (n >= 10) {
+            if (n < 20) {
+              words += teens[n - 10];
+              return words;
+            } else {
+              words += tens[Math.floor(n / 10)];
+              if (n % 10 > 0) {
+                words += " " + ones[n % 10];
+              }
+            }
+          } else if (n > 0) {
+            words += ones[n];
+          }
+
+          return words;
+        }
+
+        if (num === 0) return "Zero";
+
+        let words = "";
+
+        // Handle thousands
+        if (num >= 1000) {
+          const thousands = Math.floor(num / 1000);
+          words += convertLessThanThousand(thousands) + " Thousand ";
+          num %= 1000;
+        }
+
+        // Handle remaining hundreds, tens, and ones
+        if (num > 0) {
+          words += convertLessThanThousand(num);
+        }
+
+        return words.trim();
+      }
+
+      // Function to update receipt
+      function updateReceipt() {
+        console.log("updateReceipt called"); // Debug log
+
+        // Get form values
+        const amount = document.getElementById("amount").value;
+        const amountInWords = amount ? numberToWords(parseInt(amount)) + " Rupees" : "";
+        const receiverName = document.getElementById("receiverName").value;
+        const month = document.getElementById("month").value || "……………..";
+        const carNumber = document.getElementById("carNumber").value;
+        const licenseNumber = document.getElementById("licenseNumber").value;
+
+        // Handle address formatting
+        const driverAddress =
+          document.getElementById("driverAddress").value || "";
+        let addressLines = driverAddress.split("\n").map((line) => line.trim());
+
+        // Ensure we have exactly three lines
+        while (addressLines.length < 3) {
+          addressLines.push("");
+        }
+
+        // Update all display elements
+        try {
+          // Format date if available
+          const dateInput = document.getElementById("date").value;
+          let formattedDate = "……………………";
+          if (dateInput) {
+            const [year, month, day] = dateInput.split("-");
+            formattedDate = `${day}/${month}/${year}`;
+          }
+
+          // Get driver name
+          const driverName = document.getElementById("driverName").value;
+          console.log("Driver name:", driverName); // Debug log
+
+          const displayElements = {
+            displayAmount: amount,
+            displayAmountWords: amountInWords,
+            displayReceiverName: receiverName,
+            displayMonth: month,
+            displayCarNumber: carNumber,
+            displayDriverName: driverName,
+            displayDriverAddressLine1: addressLines[0],
+            displayDriverAddressLine2: addressLines[1],
+            displayDriverAddressLine3: addressLines[2],
+            displayLicenseNumber: licenseNumber,
+            displayDate: formattedDate,
+          };
+
+          for (const [id, value] of Object.entries(displayElements)) {
+            const element = document.getElementById(id);
+            if (element) {
+              element.textContent = value;
+              console.log(`Updated ${id} with:`, value); // Debug log
+            } else {
+              console.log(`Element not found: ${id}`); // Debug log
+            }
+          }
+
+          // Update font style after updating content
+          updateFontStyle();
+        } catch (error) {
+          console.error("Error updating receipt:", error);
+        }
+      }
+
+      // Add event listeners to all input fields
+      function initializeFormListeners() {
+        const inputFields = [
+          "amount",
+          "receiverName",
+          "month",
+          "carNumber",
+          "driverName",
+          "driverAddress",
+          "licenseNumber",
+          "date", // Added date field
+        ];
+
+        inputFields.forEach((fieldId) => {
+          const element = document.getElementById(fieldId);
+          if (element) {
+            // Remove any existing listeners first
+            const newUpdateReceipt = () => {
+              console.log(`${fieldId} changed`); // Debug log
+              updateReceipt();
+            };
+
+            element.removeEventListener("input", newUpdateReceipt);
+            element.removeEventListener("change", newUpdateReceipt);
+
+            // Add listeners for both input and change events
+            element.addEventListener("input", newUpdateReceipt);
+            element.addEventListener("change", newUpdateReceipt);
+          } else {
+            console.log(`Input element not found: ${fieldId}`); // Debug log
+          }
+        });
+
+        // Add specific handler for date input
+        const dateInput = document.getElementById("date");
+        if (dateInput) {
+          dateInput.addEventListener("change", function () {
+            console.log("Date changed:", this.value); // Debug log
+            updateReceipt();
+          });
+        }
+      }
+
+      // Initialize when DOM is loaded
+      document.addEventListener("DOMContentLoaded", function () {
+        console.log("DOM loaded"); // Debug log
+
+        // Set default month and date
+        const now = new Date();
+
+        // Set default month
+        const monthSelect = document.getElementById("month");
+        const months = [
+          "January",
+          "February",
+          "March",
+          "April",
+          "May",
+          "June",
+          "July",
+          "August",
+          "September",
+          "October",
+          "November",
+          "December",
+        ];
+        const currentMonth = months[now.getMonth()];
+        if (monthSelect) {
+          monthSelect.value = currentMonth;
+        }
+
+        // Set default date
+        const dateInput = document.getElementById("date");
+        if (dateInput) {
+          const year = now.getFullYear();
+          const month = String(now.getMonth() + 1).padStart(2, "0");
+          const day = String(now.getDate()).padStart(2, "0");
+          dateInput.value = `${year}-${month}-${day}`;
+        }
+
+        initializeFormListeners();
+        updateReceipt(); // Initial update
+        updateFontStyle(); // Initial font style
+      });
+
+      // Image upload logic
+      document
+        .getElementById("photoUpload")
+        .addEventListener("change", function (event) {
+          const file = event.target.files[0];
+          const photoArea = document.getElementById("photoArea");
+          if (file) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+              photoArea.innerHTML = `<img src="${e.target.result}" alt="Driver's Licence Photo" />`;
+              photoArea.classList.add("no-border");
+            };
+            reader.readAsDataURL(file);
+          } else {
+            photoArea.textContent = "Put Driver's Driving Licence Photo here";
+            photoArea.classList.remove("no-border");
+          }
+        });
+
+      // Signature upload logic
+      document
+        .getElementById("signatureUpload")
+        .addEventListener("change", function (event) {
+          const file = event.target.files[0];
+          const signatureSpace = document.getElementById("signatureSpace");
+          if (file) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+              signatureSpace.innerHTML = `<img src="${e.target.result}" alt="Signature" class="signature-image" />`;
+            };
+            reader.readAsDataURL(file);
+          } else {
+            signatureSpace.innerHTML = "&nbsp;";
+          }
+        });
+
+      document
+        .getElementById("printBtn")
+        .addEventListener("click", function () {
+          window.print();
+        });
+
+      document
+        .getElementById("saveImageBtn")
+        .addEventListener("click", function () {
+          // Get the receipt container
+          const receiptElement = document.querySelector(".receipt-container");
+
+          // Configure html2canvas
+          html2canvas(receiptElement, {
+            scale: 2, // Higher quality
+            useCORS: true, // Handle cross-origin images
+            backgroundColor: "#ffffff", // White background
+            logging: false, // Disable logging
+          }).then(function (canvas) {
+            // Convert to image and download
+            const image = canvas.toDataURL("image/png");
+            const link = document.createElement("a");
+            link.download = "driver-salary-receipt.png";
+            link.href = image;
+            link.click();
+          });
+        });
+    </script>
+    <footer class="bk-footer">
+    <a href="https://toolwizhub.com" target="_blank" rel="noopener">
+      <span>More free tools at</span><img src="../assets/logo-horizontal.webp" alt="ToolWizHub" />
+    </a>
+    <span>© <span id="bk-year"></span> ToolWizHub · 100% local, no tracking.</span>
+  </footer>
+  <script>
+    (function () {
+      var y = document.getElementById("bk-year"); if (y) y.textContent = new Date().getFullYear();
+      var el = document.getElementById("bk-splash"); if (!el) return;
+      try { if (sessionStorage.getItem("bill-generator:splashed")) { el.remove(); return; } } catch (e) {}
+      var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      function go(){ try { sessionStorage.setItem("bill-generator:splashed","1"); } catch(e){} el.classList.add("is-hiding"); setTimeout(function(){ el.remove(); }, reduced?150:500); }
+      el.addEventListener("click", go); setTimeout(go, reduced?400:1400);
+    })();
+  </script>
+  <script src="../js/env.js"></script>
+</body>
+</html>

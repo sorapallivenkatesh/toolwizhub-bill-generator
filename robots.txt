@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://bill-generator.toolwizhub.com/sitemap.xml

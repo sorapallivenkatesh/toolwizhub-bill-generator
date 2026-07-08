@@ -1,0 +1,8 @@
+{
+  "name": "toolwizhub-bill-generator",
+  "private": true,
+  "description": "Bill Generator — free, in-browser invoice / salary-slip / receipt generators. No signup, no upload.",
+  "scripts": {
+    "site": "python3 -m http.server 8092"
+  }
+}
