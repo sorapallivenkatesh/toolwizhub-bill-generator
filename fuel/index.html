@@ -14,11 +14,12 @@
         max-width: 1400px;
         margin: 0 auto;
         padding: 20px;
+      }
+
+      .page-container {
         display: flex;
         gap: 80px;
-        min-height: 100vh;
         align-items: flex-start;
-        overflow: hidden;
         position: relative;
       }
 
@@ -63,25 +64,25 @@
       .form-group {
         margin-bottom: 0px;
         padding: 12px;
-        background: #f8f9fa;
+        background: var(--bg-2);
         border-radius: 8px;
-        border: 1px solid #e9ecef;
+        border: 1px solid var(--line);
       }
 
       .form-group.full-width {
         grid-column: 1 / -1;
         margin-bottom: 0px;
         padding: 12px;
-        background: #f8f9fa;
+        background: var(--bg-2);
         border-radius: 8px;
-        border: 1px solid #e9ecef;
+        border: 1px solid var(--line);
       }
 
       label {
         display: block;
         margin-bottom: 8px;
         font-weight: 500;
-        color: #34495e;
+        color: var(--soft);
         font-size: 14px;
         transition: color 0.2s ease;
       }
@@ -93,14 +94,14 @@
       }
 
       .info-icon {
-        color: #7f8c8d;
+        color: var(--muted);
         font-size: 16px;
         cursor: help;
         transition: color 0.2s ease;
       }
 
       .info-icon:hover {
-        color: #3498db;
+        color: var(--c2);
       }
 
       .required-field::after {
@@ -153,10 +154,10 @@
       .time-input {
         position: relative;
         padding: 10px 12px;
-        background: #ffffff;
-        border: 1px solid #e0e0e0;
+        background: var(--bg-2);
+        border: 1px solid var(--line-2);
         border-radius: 6px;
-        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        box-shadow: none;
       }
 
       .date-input input,
@@ -220,9 +221,13 @@
       }
 
       .bill-preview {
-        flex: 1;
-        padding: 20px 40px;
+        flex: 0 0 auto;
+        width: fit-content;
+        min-width: 440px;
+        padding: 24px 40px;
         background: #ffffff;
+        border-radius: 20px;
+        box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.55);
         position: sticky;
         top: 20px;
         height: fit-content;
@@ -230,7 +235,6 @@
         flex-direction: column;
         align-items: center;
         z-index: 10;
-        margin-right: 40px;
       }
 
       .preview-container {
@@ -757,23 +761,24 @@
         align-items: center;
         justify-content: center;
         padding: 12px;
-        background: #f8f9fa;
-        border: 1px solid #e9ecef;
+        background: var(--panel-2);
+        border: 1px solid var(--line-2);
         border-radius: 8px;
         cursor: pointer;
         transition: all 0.3s ease;
         margin: 0;
         text-align: center;
+        color: var(--soft);
       }
 
       .radio-item input[type="radio"]:checked + label {
-        background: #4a90e2;
-        color: white;
-        border-color: #4a90e2;
+        background: var(--grad);
+        color: #0a0a12;
+        border-color: transparent;
       }
 
       .radio-item:hover label {
-        border-color: #4a90e2;
+        border-color: var(--c2);
       }
 
       /* Combined crumpled and double-folded effect */
@@ -978,16 +983,18 @@
       }
 
       .random-btn {
-        background: #f0f0f0;
-        border: 1px solid #ccc;
+        background: var(--panel-2);
+        border: 1px solid var(--line-2);
         border-radius: 4px;
         padding: 4px 8px;
         cursor: pointer;
-        transition: background-color 0.2s;
+        color: var(--text);
+        transition: background-color 0.2s, border-color 0.2s;
       }
 
       .random-btn:hover {
-        background: #e0e0e0;
+        background: var(--panel);
+        border-color: var(--c2);
       }
 
       textarea#combinedAddress {
@@ -1064,10 +1071,69 @@
         width: 100%;
       }
     </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/bill-generator-theme.css?v=9" />
+    <link rel="icon" type="image/webp" href="../assets/favicon.webp" />
+    <style>
+      /* Fuel page: flatter neutral backdrop behind the receipt preview —
+         no colored glow blobs, just a plain dark gray "desk" surface. */
+      :root {
+        --bg: #17181c;
+        --bg-2: #1f2024;
+      }
+      body::before,
+      body::after {
+        display: none;
+      }
+    </style>
+    <script>
+      try {
+        {
+          if (sessionStorage.getItem("bill-generator:splashed"))
+            document.documentElement.classList.add("no-splash");
+        }
+      } catch (e) {
+        {
+        }
+      }
+    </script>
   </head>
   <body>
-    <div class="input-form">
-      <h2>Bill Information</h2>
+    <div class="bk-splash" id="bk-splash" aria-hidden="true">
+      <div class="bk-splash__stage">
+        <div class="bk-splash__glow"></div>
+        <img
+          class="bk-splash__logo"
+          src="../assets/logo-full.webp"
+          alt="ToolWizHub"
+          width="140"
+          height="140"
+        />
+        <div class="bk-splash__word">Bill Generator</div>
+        <div class="bk-splash__bar"><span></span></div>
+      </div>
+    </div>
+    <div class="bk-wrap">
+      <header class="bk-appbar">
+        <a class="bk-brand" href="../" aria-label="Bill Generator home">
+          <img
+            src="../assets/logo-icon.webp"
+            alt="ToolWizHub"
+            width="42"
+            height="42"
+          />
+          <span><b>ToolWizHub</b><span>Fuel Bill</span></span>
+        </a>
+      </header>
+    </div>
+    <div class="page-container">
+    <div class="input-form form-container">
+      <h2 class="form-title">Bill Information</h2>
       <form id="billForm">
         <div class="form-grid">
           <!-- Company Selection -->
@@ -1574,369 +1640,188 @@
         </div>
       </div>
     </div>
+    </div>
 
     <script>
       // Verified petrol pump locations data
       const verifiedPetrolPumps = [
-        // HP Stations
-        {
-          name: "Sree Sai Service Station",
-          address1: "Kalidindi",
-          address2: "Near Main Road",
-          district: "KRISHNA - 520004",
-          company: "hp",
-        },
-        {
-          name: "Sri Lakshmi Fuels",
-          address1: "Ground Floor, Hanuman Junction",
-          address2: "Kanulanu Road, Bapulapadu",
-          district: "KRISHNA - 521110",
-          company: "hp",
-        },
-        {
-          name: "Krishna Service Station",
-          address1: "Main Road",
-          address2: "Nuzvid",
-          district: "KRISHNA - 521201",
-          company: "hp",
-        },
-        {
-          name: "Surya Fuel Station",
-          address1: "Market Center",
-          address2: "Avanigadda",
-          district: "KRISHNA - 521121",
-          company: "hp",
-        },
-        {
-          name: "Coastal Fuel Point",
-          address1: "Port Road",
-          address2: "Machilipatnam",
-          district: "KRISHNA - 521001",
-          company: "hp",
-        },
-        {
-          name: "Sri Venkateswara Fuels",
-          address1: "Main Road",
-          address2: "Vuyyuru",
-          district: "KRISHNA - 521165",
-          company: "hp",
-        },
-        {
-          name: "RK Service Station",
-          address1: "Bus Stand Road",
-          address2: "Gudivada",
-          district: "KRISHNA - 521301",
-          company: "hp",
-        },
-        {
-          name: "Srinivasa Service Stn",
-          address1: "Main Center",
-          address2: "Pamarru",
-          district: "KRISHNA - 521157",
-          company: "hp",
-        },
-        {
-          name: "Highway Fuel Point",
-          address1: "NH-9",
-          address2: "Kankipadu",
-          district: "KRISHNA - 521151",
-          company: "hp",
-        },
-        {
-          name: "Airport Service Station",
-          address1: "Airport Road",
-          address2: "Gannavaram",
-          district: "KRISHNA - 521101",
-          company: "hp",
-        },
-        // Adding more HP stations
-        {
-          name: "Sri Sai HP Service Station",
-          address1: "Bandar Road",
-          address2: "Near APSRTC Bus Stand",
-          district: "KRISHNA - 520001",
-          company: "hp",
-        },
-        {
-          name: "Mahalakshmi HP",
-          address1: "Eluru Road",
-          address2: "Near Railway Station",
-          district: "KRISHNA - 520002",
-          company: "hp",
-        },
-        {
-          name: "City HP Service",
-          address1: "MG Road",
-          address2: "Governorpet",
-          district: "KRISHNA - 520003",
-          company: "hp",
-        },
-        {
-          name: "Highway HP Point",
-          address1: "NH-65",
-          address2: "Near Toll Plaza",
-          district: "KRISHNA - 521245",
-          company: "hp",
-        },
-        {
-          name: "Krishna HP Services",
-          address1: "Canal Road",
-          address2: "Gollapudi",
-          district: "KRISHNA - 521225",
-          company: "hp",
-        },
-        {
-          name: "Vijaya HP Station",
-          address1: "Ring Road",
-          address2: "Near Benz Circle",
-          district: "KRISHNA - 520008",
-          company: "hp",
-        },
-        {
-          name: "Sri Durga HP",
-          address1: "Outer Ring Road",
-          address2: "Poranki",
-          district: "KRISHNA - 521137",
-          company: "hp",
-        },
-        {
-          name: "Sai Baba HP Service",
-          address1: "Industrial Estate",
-          address2: "Auto Nagar",
-          district: "KRISHNA - 520007",
-          company: "hp",
-        },
-        {
-          name: "Metro HP Station",
-          address1: "BRTS Road",
-          address2: "Nidamanuru",
-          district: "KRISHNA - 521104",
-          company: "hp",
-        },
-        {
-          name: "Sri Krishna HP Point",
-          address1: "Vijayawada Road",
-          address2: "Near Ramvarappadu Ring",
-          district: "KRISHNA - 520008",
-          company: "hp",
-        },
-
-        // IOCL Stations
-        {
-          name: "Sri Venkateswara IOCL",
-          address1: "NH-16, Ramavarappadu",
-          address2: "Near Ring Road Junction",
-          district: "KRISHNA - 520007",
-          company: "iocl",
-        },
-        {
-          name: "Lakshmi Narasimha IOCL",
-          address1: "Bypass Road, Autonagar",
-          address2: "Near Industrial Estate",
-          district: "KRISHNA - 520007",
-          company: "iocl",
-        },
-        {
-          name: "Srinivasa IOCL Point",
-          address1: "Main Road, Nandigama",
-          address2: "Near RTC Complex",
-          district: "KRISHNA - 521185",
-          company: "iocl",
-        },
-        {
-          name: "Sri Sai IOCL Station",
-          address1: "Market Center Road",
-          address2: "Near Clock Tower",
-          district: "KRISHNA - 521001",
-          company: "iocl",
-        },
-        {
-          name: "Padmavathi IOCL",
-          address1: "Bus Stand Road",
-          address2: "Near Municipal Office",
-          district: "KRISHNA - 521165",
-          company: "iocl",
-        },
-        {
-          name: "Sri Durga IOCL Point",
-          address1: "Highway Point, Hanuman Junction",
-          address2: "Near Police Station",
-          district: "KRISHNA - 521105",
-          company: "iocl",
-        },
-        {
-          name: "Vijaya IOCL Services",
-          address1: "Main Center, Pamarru",
-          address2: "Near Govt. Hospital",
-          district: "KRISHNA - 521157",
-          company: "iocl",
-        },
-        {
-          name: "Sai Krishna IOCL",
-          address1: "NH-9, Kankipadu",
-          address2: "Near Mandal Office",
-          district: "KRISHNA - 521151",
-          company: "iocl",
-        },
-        {
-          name: "Sri Rama IOCL Point",
-          address1: "Airport Road, Gannavaram",
-          address2: "Near Airport Junction",
-          district: "KRISHNA - 521101",
-          company: "iocl",
-        },
-        {
-          name: "Sri Balaji IOCL",
-          address1: "Port Road, Avanigadda",
-          address2: "Near Fish Market",
-          district: "KRISHNA - 521121",
-          company: "iocl",
-        },
-        // Adding more IOCL stations
-        {
-          name: "City IOCL Service",
-          address1: "MG Road, Vijayawada",
-          address2: "Near Stella College",
-          district: "KRISHNA - 520010",
-          company: "iocl",
-        },
-        {
-          name: "Metro IOCL Point",
-          address1: "BRTS Road, Vijayawada",
-          address2: "Near PVP Mall",
-          district: "KRISHNA - 520012",
-          company: "iocl",
-        },
-        {
-          name: "Highway IOCL Station",
-          address1: "Machilipatnam Highway",
-          address2: "Near Toll Plaza",
-          district: "KRISHNA - 521104",
-          company: "iocl",
-        },
-        {
-          name: "Krishna IOCL Services",
-          address1: "Bandar Road",
-          address2: "Near Benz Circle",
-          district: "KRISHNA - 520010",
-          company: "iocl",
-        },
-        {
-          name: "Mahalakshmi IOCL",
-          address1: "Canal Road, Gollapudi",
-          address2: "Near Railway Bridge",
-          district: "KRISHNA - 520012",
-          company: "iocl",
-        },
-        {
-          name: "Sri Sai IOCL Point",
-          address1: "Inner Ring Road",
-          address2: "Near Chittinagar",
-          district: "KRISHNA - 520011",
-          company: "iocl",
-        },
-        {
-          name: "Vijayawada IOCL Center",
-          address1: "Eluru Road",
-          address2: "Near Raghavaiah Park",
-          district: "KRISHNA - 520002",
-          company: "iocl",
-        },
-        {
-          name: "Gandhi Nagar IOCL",
-          address1: "Besant Road",
-          address2: "Near Vastralatha",
-          district: "KRISHNA - 520003",
-          company: "iocl",
-        },
-        {
-          name: "Governorpet IOCL",
-          address1: "Governor Pet",
-          address2: "Near Jammi Chettu Center",
-          district: "KRISHNA - 520002",
-          company: "iocl",
-        },
-        {
-          name: "Bhavanipuram IOCL",
-          address1: "Canal Bank Road",
-          address2: "Near Kaleswara Rao Market",
-          district: "KRISHNA - 520012",
-          company: "iocl",
-        },
-
-        // BPCL Stations
-        {
-          name: "Airport Service Stn",
-          address1: "NH-16, Gannavaram",
-          address2: "Near Airport",
-          district: "KRISHNA - 521101",
-          company: "bpcl",
-        },
-        {
-          name: "Sri Krishna Service",
-          address1: "Main Road, Hanuman Junction",
-          address2: "Near Bus Stand",
-          district: "KRISHNA - 521105",
-          company: "bpcl",
-        },
-        {
-          name: "Challapalli Service",
-          address1: "Main Road",
-          address2: "Challapalli",
-          district: "KRISHNA - 521126",
-          company: "bpcl",
-        },
-        {
-          name: "Movva Service Station",
-          address1: "Highway Point",
-          address2: "Movva",
-          district: "KRISHNA - 521135",
-          company: "bpcl",
-        },
-        {
-          name: "Sri Datta Service Stn",
-          address1: "Main Center",
-          address2: "Mandavalli",
-          district: "KRISHNA - 521137",
-          company: "bpcl",
-        },
-        {
-          name: "Kaikaluru Service",
-          address1: "Market Road",
-          address2: "Kaikaluru",
-          district: "KRISHNA - 521333",
-          company: "bpcl",
-        },
-        {
-          name: "Coastal Service Point",
-          address1: "Main Road",
-          address2: "Mudinepalli",
-          district: "KRISHNA - 521329",
-          company: "bpcl",
-        },
-        {
-          name: "Sri Venkata Service",
-          address1: "Center Point",
-          address2: "Kruthivennu",
-          district: "KRISHNA - 521321",
-          company: "bpcl",
-        },
-        {
-          name: "Nagayalanka Service",
-          address1: "Main Road",
-          address2: "Nagayalanka",
-          district: "KRISHNA - 521124",
-          company: "bpcl",
-        },
-        {
-          name: "AK Service Station",
-          address1: "Highway Point",
-          address2: "A Konduru",
-          district: "KRISHNA - 521227",
-          company: "bpcl",
-        },
-      ];
-
+  {
+    "name": "The Metropole Service Station",
+    "address1": "A23, Connaught Place",
+    "address2": "Near Marina Hotel",
+    "district": "NEW DELHI - 110001",
+    "company": "iocl"
+  },
+  {
+    "name": "Prem Oil Corporation",
+    "address1": "Church Road",
+    "address2": "Central Secretariat",
+    "district": "NEW DELHI - 110001",
+    "company": "iocl"
+  },
+  {
+    "name": "Irwin Road Service Station",
+    "address1": "Baba Kharak Singh Marg",
+    "address2": "Connaught Place",
+    "district": "NEW DELHI - 110001",
+    "company": "iocl"
+  },
+  {
+    "name": "Pearey Lal & Sons",
+    "address1": "Janpath",
+    "address2": "Near Metro Gate No. 2",
+    "district": "NEW DELHI - 110001",
+    "company": "iocl"
+  },
+  {
+    "name": "Baba Filling Station",
+    "address1": "Minto Road",
+    "address2": "Connaught Place",
+    "district": "NEW DELHI - 110001",
+    "company": "iocl"
+  },
+  {
+    "name": "Motorades (Adhoc)",
+    "address1": "Mayur Bhavan, Shankar Market",
+    "address2": "Connaught Place",
+    "district": "NEW DELHI - 110001",
+    "company": "iocl"
+  },
+  {
+    "name": "Shankar Automobiles",
+    "address1": "Gole Market",
+    "address2": "Near Connaught Place",
+    "district": "NEW DELHI - 110001",
+    "company": "iocl"
+  },
+  {
+    "name": "Geo Filling Station",
+    "address1": "Ring Road",
+    "address2": "Naraina Industrial Area",
+    "district": "NEW DELHI - 110028",
+    "company": "iocl"
+  },
+  {
+    "name": "Rajkumar Service Station",
+    "address1": "Mehrauli Road",
+    "address2": "Near IIT Crossing",
+    "district": "SOUTH DELHI - 110016",
+    "company": "iocl"
+  },
+  {
+    "name": "Global Petro",
+    "address1": "Bhikaji Cama Place",
+    "address2": "Ring Road",
+    "district": "NEW DELHI - 110066",
+    "company": "iocl"
+  },
+  {
+    "name": "Moolchand Motors",
+    "address1": "Vasant Vihar",
+    "address2": "Outer Ring Road",
+    "district": "NEW DELHI - 110057",
+    "company": "iocl"
+  },
+  {
+    "name": "Dhaula Kuan Service Station",
+    "address1": "Dhaula Kuan",
+    "address2": "Near RR Hospital",
+    "district": "NEW DELHI - 110010",
+    "company": "hp"
+  },
+  {
+    "name": "Martin Motors",
+    "address1": "Sector 20",
+    "address2": "Near Marble Market, Dwarka",
+    "district": "SOUTH WEST DELHI - 110075",
+    "company": "hp"
+  },
+  {
+    "name": "Pandit HP Centre",
+    "address1": "Village Mitraon",
+    "address2": "Najafgarh",
+    "district": "SOUTH WEST DELHI - 110043",
+    "company": "hp"
+  },
+  {
+    "name": "Rajouri Garden HP Service Station",
+    "address1": "Ring Road",
+    "address2": "Rajouri Garden",
+    "district": "WEST DELHI - 110027",
+    "company": "hp"
+  },
+  {
+    "name": "Naraina HP Service Station",
+    "address1": "Ring Road",
+    "address2": "Naraina",
+    "district": "NEW DELHI - 110028",
+    "company": "hp"
+  },
+  {
+    "name": "Mayapuri HP Service Station",
+    "address1": "Mayapuri Industrial Area",
+    "address2": "Ring Road",
+    "district": "WEST DELHI - 110064",
+    "company": "hp"
+  },
+  {
+    "name": "Lodhi Road HP Service Station",
+    "address1": "Lodhi Road",
+    "address2": "Near India Habitat Centre",
+    "district": "NEW DELHI - 110003",
+    "company": "hp"
+  },
+  {
+    "name": "Vinod Service Station",
+    "address1": "IGI Airport",
+    "address2": "Near Cargo Complex",
+    "district": "NEW DELHI - 110037",
+    "company": "bpcl"
+  },
+  {
+    "name": "New United Service Station",
+    "address1": "Ring Road",
+    "address2": "Opp. Hyatt Regency, RK Puram",
+    "district": "NEW DELHI - 110022",
+    "company": "bpcl"
+  },
+  {
+    "name": "BS Dwarka",
+    "address1": "Sector 11",
+    "address2": "Dwarka",
+    "district": "SOUTH WEST DELHI - 110075",
+    "company": "bpcl"
+  },
+  {
+    "name": "Yashwant Place Service Station",
+    "address1": "Vinay Marg",
+    "address2": "Chanakyapuri",
+    "district": "NEW DELHI - 110021",
+    "company": "bpcl"
+  },
+  {
+    "name": "Vasant Kunj BP Service Station",
+    "address1": "Nelson Mandela Road",
+    "address2": "Vasant Kunj",
+    "district": "SOUTH DELHI - 110070",
+    "company": "bpcl"
+  },
+  {
+    "name": "Punjabi Bagh BP Service Station",
+    "address1": "Rohtak Road",
+    "address2": "Punjabi Bagh",
+    "district": "WEST DELHI - 110026",
+    "company": "bpcl"
+  },
+  {
+    "name": "Rohini BP Service Station",
+    "address1": "Outer Ring Road",
+    "address2": "Sector 3, Rohini",
+    "district": "NORTH WEST DELHI - 110085",
+    "company": "bpcl"
+  }
+]  
+      
       function fillRandomAddress() {
         // Get the selected company
         const selectedCompany = document.querySelector(
@@ -2186,14 +2071,21 @@
           // Use the complete bill number as provided
           const billNumber = data.billNo || "Oct-1234-ORGNL";
 
-          // Address block with proper alignment
-          const addressBlock = [
-            padRight(data.stationName || "", 25),
-            padRight(data.address1 || "", 25),
-            padRight(data.address2 || "", 25),
-            padRight(data.district || "", 25),
-            "", // Empty line after address
-          ].join("\n");
+          // Address block with proper alignment — only reserve lines for
+          // fields that actually have a value, so an empty station/address
+          // doesn't leave a stack of blank lines above the bill details.
+          const addressLines = [
+            data.stationName,
+            data.address1,
+            data.address2,
+            data.district,
+          ]
+            .map((v) => String(v || "").trim())
+            .filter((v) => v.length > 0)
+            .map((v) => padRight(v, 25));
+          const addressBlock = addressLines.length
+            ? addressLines.join("\n") + "\n"
+            : "";
 
           // Details block with proper alignment and spacing
           const detailsBlock = [
@@ -2215,7 +2107,7 @@
             formatLabel("Volume", `${data.volume || ""}L`),
           ].join("\n");
 
-          return `${addressBlock}\n${detailsBlock}`;
+          return `${addressBlock}${detailsBlock}`;
         } catch (error) {
           console.error("Error formatting template 1:", error);
           return "Error generating bill content";
@@ -2681,6 +2573,45 @@
         document.getElementById("version").value = version;
         updateBillPreview();
       }
+    </script>
+    <footer class="bk-footer">
+      <a href="https://toolwizhub.com" target="_blank" rel="noopener">
+        <span>More free tools at</span
+        ><img src="../assets/logo-horizontal.webp" alt="ToolWizHub" />
+      </a>
+      <span
+        >© <span id="bk-year"></span> ToolWizHub · 100% local, no
+        tracking.</span
+      >
+    </footer>
+    <script>
+      (function () {
+        var y = document.getElementById("bk-year");
+        if (y) y.textContent = new Date().getFullYear();
+        var el = document.getElementById("bk-splash");
+        if (!el) return;
+        try {
+          if (sessionStorage.getItem("bill-generator:splashed")) {
+            el.remove();
+            return;
+          }
+        } catch (e) {}
+        var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        function go() {
+          try {
+            sessionStorage.setItem("bill-generator:splashed", "1");
+          } catch (e) {}
+          el.classList.add("is-hiding");
+          setTimeout(
+            function () {
+              el.remove();
+            },
+            reduced ? 150 : 500,
+          );
+        }
+        el.addEventListener("click", go);
+        setTimeout(go, reduced ? 400 : 1400);
+      })();
     </script>
   </body>
 </html>
